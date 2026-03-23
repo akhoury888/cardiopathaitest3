@@ -1,0 +1,1914 @@
+<!-- BUILD:1774226779 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardioPath — Clinical Decision Support v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#040d1a; --surface:#071528; --surface2:#0c1f38;
+  --border:rgba(56,139,253,0.15); --accent:#3b82f6; --accent2:#06b6d4;
+  --text:#e2eaf4; --muted:#6b8aaa;
+  --green:#10b981; --green-bg:rgba(16,185,129,0.1); --green-border:rgba(16,185,129,0.3);
+  --yellow:#f59e0b; --yellow-bg:rgba(245,158,11,0.1); --yellow-border:rgba(245,158,11,0.3);
+  --red:#ef4444; --red-bg:rgba(239,68,68,0.1); --red-border:rgba(239,68,68,0.3);
+  --orange:#f97316; --orange-bg:rgba(249,115,22,0.1);
+  --purple:#8b5cf6; --purple-bg:rgba(139,92,246,0.1);
+  --card-radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.3;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:600px;height:600px;background:#1a3a8f;top:-200px;left:-200px;}
+.orb2{width:400px;height:400px;background:#0e3a5e;top:40%;right:-100px;animation-delay:-4s;}
+.orb3{width:300px;height:300px;background:#2d1b69;bottom:-100px;left:30%;animation-delay:-8s;}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,20px) scale(1.05);}}
+.app{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:24px 20px 80px;}
+.site-header{display:flex;align-items:center;gap:14px;padding:20px 0 28px;}
+.logo-mark{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 0 24px rgba(59,130,246,0.4);}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:linear-gradient(90deg,#e2eaf4,#7cb9f8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:1px;}
+.progress-wrap{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:32px;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 0.5s ease;box-shadow:0 0 10px rgba(59,130,246,0.5);}
+.page{display:none;animation:pageIn 0.4s ease forwards;}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);padding:32px;margin-bottom:20px;backdrop-filter:blur(12px);}
+.card-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px;}
+.step-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;padding:4px 10px;border-radius:20px;white-space:nowrap;margin-top:3px;flex-shrink:0;letter-spacing:0.05em;}
+.step-badge.af{background:linear-gradient(135deg,#8b5cf6,#ec4899);}
+.card-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;line-height:1.3;color:var(--text);}
+.card-subtitle{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5;}
+.field-group{margin-bottom:20px;}
+.field-label{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;display:block;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+input[type="text"],input[type="number"],input[type="date"],select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;transition:border-color 0.2s,box-shadow 0.2s;outline:none;-webkit-appearance:none;}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,0.15);}
+input::placeholder{color:var(--muted);}
+select option{background:#0c1f38;}
+.options-grid{display:grid;gap:12px;}
+.options-grid-2{grid-template-columns:1fr 1fr;}
+.options-grid-1{grid-template-columns:1fr;}
+.opt-btn{position:relative;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:16px 20px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;cursor:pointer;text-align:left;transition:all 0.25s;display:flex;align-items:flex-start;gap:12px;line-height:1.4;}
+.opt-btn:hover{border-color:rgba(59,130,246,0.4);background:rgba(59,130,246,0.06);transform:translateX(3px);}
+.opt-btn.selected{border-color:var(--accent);background:rgba(59,130,246,0.1);box-shadow:0 0 0 1px rgba(59,130,246,0.2),0 4px 20px rgba(59,130,246,0.08);}
+.opt-btn.selected .opt-icon{background:var(--accent);color:white;}
+.opt-icon{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:0.2s;}
+.opt-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.check-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;text-align:left;transition:all 0.2s;display:flex;align-items:center;gap:12px;line-height:1.4;width:100%;}
+.check-btn:hover{border-color:rgba(59,130,246,0.35);}
+.check-btn.checked{border-color:var(--accent);background:rgba(59,130,246,0.08);}
+.checkbox{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:0.2s;font-size:11px;color:transparent;}
+.check-btn.checked .checkbox{background:var(--accent);border-color:var(--accent);color:white;}
+.check-btn:hover .checkbox{border-color:rgba(59,130,246,0.5);}
+.checks-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.checks-grid-1{grid-template-columns:1fr;}
+.btn-row{display:flex;gap:12px;align-items:center;margin-top:28px;flex-wrap:wrap;}
+.btn-back{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:11px 22px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:0.2s;display:flex;align-items:center;gap:7px;}
+.btn-back:hover{border-color:var(--muted);color:var(--text);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;padding:12px 26px;color:white;font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:0.2s;letter-spacing:0.03em;box-shadow:0 4px 16px rgba(59,130,246,0.3);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,130,246,0.4);}
+.btn-primary.af-btn{background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 4px 16px rgba(139,92,246,0.3);}
+.btn-download{background:linear-gradient(135deg,#10b981,#059669);border:none;border-radius:10px;padding:12px 22px;color:white;font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:0.2s;letter-spacing:0.03em;box-shadow:0 4px 16px rgba(16,185,129,0.3);display:flex;align-items:center;gap:8px;}
+.btn-download:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(16,185,129,0.4);}
+.risk-indicator{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:24px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;letter-spacing:0.04em;margin-top:8px;}
+.risk-low{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;}
+.risk-intermediate{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#f59e0b;}
+.risk-high{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;}
+.rec-card{border-radius:12px;padding:16px 20px;margin-bottom:10px;border-left:4px solid;line-height:1.6;}
+.rec-card.class1{background:var(--green-bg);border-color:var(--green);color:#a7f3d0;}
+.rec-card.class2a{background:var(--yellow-bg);border-color:var(--yellow);color:#fde68a;}
+.rec-card.class2b{background:rgba(249,115,22,0.1);border-color:#f97316;color:#fed7aa;}
+.rec-card.alert{background:var(--red-bg);border-color:var(--red);color:#fca5a5;}
+.rec-card.info{background:rgba(139,92,246,0.1);border-color:#8b5cf6;color:#ddd6fe;}
+.rec-card.avoid{background:rgba(239,68,68,0.08);border-color:#ef4444;color:#fca5a5;}
+.rec-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.rec-label .dot{width:7px;height:7px;border-radius:50%;}
+.class1 .dot{background:var(--green);box-shadow:0 0 8px var(--green);}
+.class2a .dot{background:var(--yellow);box-shadow:0 0 8px var(--yellow);}
+.class2b .dot{background:#f97316;box-shadow:0 0 8px #f97316;}
+.alert .dot{background:var(--red);box-shadow:0 0 8px var(--red);}
+.info .dot{background:#8b5cf6;box-shadow:0 0 8px #8b5cf6;}
+.avoid .dot{background:var(--red);box-shadow:0 0 8px var(--red);}
+.rec-text{font-size:14px;}
+.rec-text .rec-row+.rec-row{border-top:1px solid rgba(255,255,255,0.06);}
+.rec-text>div[style*="border-bottom"]:last-child{border-bottom:none !important;}
+.rec-text ul{padding-left:18px;margin-top:4px;}
+.rec-text li{margin-bottom:3px;}
+.score-display{background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(236,72,153,0.1));border:1px solid rgba(139,92,246,0.3);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;}
+.score-num{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;color:#c4b5fd;}
+.score-label{font-size:13px;color:var(--muted);}
+.score-label strong{display:block;font-size:16px;color:#ddd6fe;margin-bottom:2px;}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;margin-bottom:8px;}
+.tag-blue{background:rgba(59,130,246,0.15);color:#7cb9f8;}
+.tag-purple{background:rgba(139,92,246,0.15);color:#c4b5fd;}
+.tag-red{background:var(--red-bg);color:#fca5a5;}
+.tag-green{background:var(--green-bg);color:#6ee7b7;}
+.disclaimer{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;font-size:13px;color:var(--muted);line-height:1.6;margin-top:20px;display:flex;gap:12px;align-items:flex-start;}
+.disclaimer-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+/* HOME */
+.hero-eyebrow{font-size:12px;font-weight:500;color:var(--accent2);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.hero-eyebrow::before{content:'';width:24px;height:1px;background:var(--accent2);}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.18;letter-spacing:-0.02em;max-width:500px;background:linear-gradient(135deg,#e2eaf4 30%,#7cb9f8 70%,#67e8f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px;}
+.hero-desc{font-size:16px;color:var(--muted);line-height:1.7;max-width:560px;margin-bottom:36px;}
+.pathway-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:32px;}
+@media(max-width:700px){.pathway-cards{grid-template-columns:1fr;}}
+.pathway-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:26px 22px;cursor:pointer;transition:all 0.3s;text-align:left;}
+.pathway-card:hover{transform:translateY(-4px);}
+.pathway-card.cp:hover,.pathway-card.cp.selected{border-color:var(--accent);box-shadow:0 0 32px rgba(59,130,246,0.2);}
+.pathway-card.af:hover,.pathway-card.af.selected{border-color:#8b5cf6;box-shadow:0 0 32px rgba(139,92,246,0.2);}
+.pathway-card.sy:hover,.pathway-card.sy.selected{border-color:#06b6d4;box-shadow:0 0 32px rgba(6,182,212,0.2);}
+.pathway-card-icon{font-size:36px;margin-bottom:14px;}
+.pathway-card-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px;}
+.pathway-card-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+.pathway-card.cp .pathway-card-title{color:#7cb9f8;}
+.pathway-card.af .pathway-card-title{color:#c4b5fd;}
+.pathway-card.sy .pathway-card-title{color:#67e8f9;}
+.step-badge.sy{background:linear-gradient(135deg,#06b6d4,#0891b2);}
+.stats-row{display:flex;gap:16px;margin-bottom:28px;flex-wrap:wrap;}
+.stat-chip{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:10px;}
+.stat-icon{font-size:18px;}
+.stat-text{font-size:13px;color:var(--muted);}
+.stat-text strong{color:var(--text);font-family:'Syne',sans-serif;display:block;font-size:15px;}
+.section-divider{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;padding:12px 0 8px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+@media(max-width:600px){.field-row,.field-row-3,.options-grid-2,.pathway-cards,.checks-grid{grid-template-columns:1fr;}}
+</style>
+<!-- cache-bust: 1774226230 -->
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="app">
+<header class="site-header">
+  <div class="logo-mark">🫀</div>
+  <div>
+    <div class="logo-text">CardioPath</div>
+    <div class="logo-sub">Clinical Decision Support Platform</div>
+  </div>
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero-eyebrow">Guidelines Based</div>
+  <h1 class="hero-title">Cardiology Clinical<br>Decision Support</h1>
+  <p class="hero-desc">Select a clinical pathway to begin a structured, evidence-based evaluation guided by ESC, AHA, ACC and SCCT recommendations.</p>
+  <div class="pathway-cards">
+    <div class="pathway-card cp" onclick="selectPathway('cp')">
+      <div class="pathway-card-icon">💢</div>
+      <div class="pathway-card-title">Chest Pain Evaluation</div>
+      <div class="pathway-card-desc">Risk stratification and diagnostic workup for stable and acute chest pain. Includes asymptomatic screening pathways.</div>
+    </div>
+    <div class="pathway-card af" onclick="selectPathway('af')">
+      <div class="pathway-card-icon">⚡</div>
+      <div class="pathway-card-title">Atrial Fibrillation / Flutter</div>
+      <div class="pathway-card-desc">Comprehensive AF/AFL management: CHA₂DS₂-VASc scoring, anticoagulation, rate control, rhythm control and cardioversion guidance.</div>
+    </div>
+    <div class="pathway-card sy" onclick="selectPathway('sy')">
+      <div class="pathway-card-icon">🫸</div>
+      <div class="pathway-card-title">Syncope Evaluation</div>
+      <div class="pathway-card-desc">Structured syncope workup: cardiac vs reflex vs orthostatic classification, risk stratification, driving restrictions and management.</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-chip"><span class="stat-icon">🏛️</span>
+      <div class="stat-text"><strong>Guidelines-Based</strong>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <span style="background:rgba(59,130,246,0.18);color:#7cb9f8;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700">ESC</span>
+          <span style="background:rgba(59,130,246,0.18);color:#7cb9f8;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700">AHA</span>
+          <span style="background:rgba(59,130,246,0.18);color:#7cb9f8;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700">ACC</span>
+          <span style="background:rgba(59,130,246,0.18);color:#7cb9f8;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700">SCCT</span>
+        </span>
+      </div>
+    </div>
+    <div class="stat-chip"><span class="stat-icon">📋</span><div class="stat-text"><strong>Systematic</strong>Step-by-step pathway</div></div>
+    <div class="stat-chip"><span class="stat-icon">📄</span><div class="stat-text"><strong>Report Export</strong>Downloadable summary</div></div>
+  </div>
+</div>
+
+<!-- ===== CHEST PAIN: PATIENT INFO ===== -->
+<div class="page" id="page-cp-0">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 1</span><div><div class="card-title">Patient Information</div><div class="card-subtitle">Enter patient demographics to begin the chest pain evaluation pathway</div></div></div>
+    <div class="field-row" style="margin-bottom:16px">
+      <div class="field-group"><label class="field-label">Patient Name <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="text" id="cpName" placeholder="e.g. John Doe"></div>
+      <div class="field-group"><label class="field-label">Date <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="date" id="cpDate"></div>
+    </div>
+    <div class="field-row-3" style="margin-bottom:20px">
+      <div class="field-group"><label class="field-label">Age <span style="color:var(--red);font-size:10px">*</span></label><input type="number" id="cpAge" placeholder="e.g. 55" min="1" max="120"></div>
+      <div class="field-group"><label class="field-label">Sex <span style="color:var(--red);font-size:10px">*</span></label>
+        <select id="cpSex"><option value="" disabled selected>Select</option><option value="male">Male</option><option value="female">Female</option></select></div>
+      <div class="field-group"><label class="field-label">Medical Record # <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="text" id="cpMRN" placeholder="e.g. MRN-001"></div>
+    </div>
+    <div id="cpRiskPreview" style="display:none;margin-bottom:16px"><div class="field-label">Preliminary Risk Level</div><div id="cpRiskBadge"></div></div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('home')">← Back</button>
+      <button class="btn-primary" onclick="startCP()">Begin Evaluation →</button>
+    </div>
+    <div id="cpErrorMsg" style="color:var(--red);font-size:13px;margin-top:12px;display:none">Please enter patient age and sex to continue.</div>
+  </div>
+</div>
+
+<!-- ===== CP PAGES (identical logic to original app) ===== -->
+<div class="page" id="page-cp-1">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 2</span><div><div class="card-title">Presenting Symptom</div><div class="card-subtitle">Is the patient presenting with chest pain or is the evaluation done in an asymptomatic patient?</div></div></div>
+    <div id="cpRiskBadge2" style="margin-bottom:20px"></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpSymptoms','chest_pain',goCPChestPain)"><span class="opt-icon">💢</span><div>Chest Pain<div class="opt-desc">Patient presents with active or recent chest pain</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpSymptoms','asymptomatic',goCPAsymptomatic)"><span class="opt-icon">🫁</span><div>Asymptomatic<div class="opt-desc">No chest pain — incidental or screening evaluation</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-0')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-asym-1">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ASYMPTOMATIC</span><div><div class="card-title">Left Main Stent History</div><div class="card-subtitle">Does the patient have a known left main stent?</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpLmStent','yes',()=>goPage('cp-asym-lmyes'))"><span class="opt-icon">✓</span><div>Yes<div class="opt-desc">Patient has a left main coronary stent</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpLmStent','no',()=>goPage('cp-asym-ascvd'))"><span class="opt-icon">✗</span><div>No<div class="opt-desc">No known left main stent</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-1')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-asym-lmyes">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Asymptomatic — Left Main Stent</div></div></div>
+    <div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text">Screening with <strong>Cardiac CT</strong> if needed and judged clinically appropriate by the treating cardiologist.</div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-asym-1')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-asym-ascvd">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ASYMPTOMATIC</span><div><div class="card-title">ASCVD Risk Score</div><div class="card-subtitle">Enter the patient's 10-year ASCVD risk score (%).</div></div></div>
+    <div style="margin-bottom:20px">
+      <label class="field-label">ASCVD Score (%)</label>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <input type="number" id="cpAscvdScore" style="width:140px;font-size:22px;font-weight:600;text-align:center;font-family:'Syne',sans-serif" placeholder="0" min="0" max="100" oninput="cpPreviewAscvd()">
+        <div id="cpAscvdPreview"></div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-asym-1')">← Back</button><button class="btn-primary" onclick="cpEvalAscvd()">Evaluate →</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-asym-famhx">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ASYMPTOMATIC · LOW RISK</span><div><div class="card-title">Family History of CAD</div><div class="card-subtitle">Does the patient have a family history of coronary artery disease?</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpFamHx','yes',()=>{cpRenderAsymRec();goPage('cp-asym-rec');})"><span class="opt-icon">👪</span><div>Yes<div class="opt-desc">First-degree relative with premature CAD</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpFamHx','no',()=>{cpRenderAsymRec();goPage('cp-asym-rec');})"><span class="opt-icon">✗</span><div>No<div class="opt-desc">No known family history of CAD</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-asym-ascvd')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-asym-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Asymptomatic — Risk Assessment</div></div></div>
+    <div id="cpAsymRecContent"></div>
+    <div class="btn-row"><button class="btn-back" id="cpAsymRecBack">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-stability">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 3</span><div><div class="card-title">Chest Pain Stability</div><div class="card-subtitle">Select <strong>all</strong> features present. If any are present, the chest pain will be classified as unstable.</div></div></div>
+    <div class="checks-grid checks-grid-1" id="cpUnstableChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="cpToggleCheck(this,'rest_pain')"><span class="checkbox">✓</span>Pain occurring at rest</button>
+      <button class="check-btn" onclick="cpToggleCheck(this,'ecg_changes')"><span class="checkbox">✓</span>Ischemic ECG changes not present on old ECG</button>
+      <button class="check-btn" onclick="cpToggleCheck(this,'lbbb')"><span class="checkbox">✓</span>Presence of Bundle Branch Block (new or unknown)</button>
+      <button class="check-btn" onclick="cpToggleCheck(this,'severe_pain')"><span class="checkbox">✓</span>Severe chest pain (refractory or crescendo)</button>
+      <button class="check-btn" onclick="cpToggleCheck(this,'enzymes')"><span class="checkbox">✓</span>Elevated cardiac enzymes (troponin)</button>
+      <button class="check-btn" id="cpNoneBtn" onclick="cpSelectNone(this)" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0">None of these criteria are present — <strong>Stable chest pain</strong></span></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-1')">← Back</button><button class="btn-primary" onclick="cpEvalStability()">Evaluate Stability →</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-unstable">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">UNSTABLE</span><div><div class="card-title" style="color:#ef4444">⚠ Unstable Presentation Detected</div></div></div>
+    <div class="rec-card alert"><div class="rec-label"><span class="dot"></span>Urgent Action Required</div><div class="rec-text"><strong>Hospitalise the patient immediately.</strong><ul><li>Cardiac catheterisation (invasive coronary angiography)</li><li>Serial troponin monitoring</li><li>Continuous ECG monitoring</li></ul></div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-stability')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-acuity">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 4</span><div><div class="card-title">Pain Acuity</div><div class="card-subtitle">Is the chest pain acute in onset?</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuity','acute',()=>{cpState.acuteCAD=null;document.querySelectorAll('#page-cp-acute-cad .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-acute-cad');})"><span class="opt-icon">⚡</span><div>Acute Pain<div class="opt-desc">Recent onset, new or rapidly changing symptoms</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuity','nonacute',()=>{cpState.nonacuteCAD=null;document.querySelectorAll('#page-cp-nonacute-cad .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-nonacute-cad');})"><span class="opt-icon">📅</span><div>Non-Acute / Chronic<div class="opt-desc">Stable, recurring, or longstanding symptoms</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-stability')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-nonacute-cad">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 5</span><div><div class="card-title">History of CAD</div><div class="card-subtitle">Does the patient have a known history of coronary artery disease?</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpNonacuteCAD','yes',()=>{cpState.nonacuteCADtype=null;document.querySelectorAll('#page-cp-nonacute-cad-type .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-nonacute-cad-type');})"><span class="opt-icon">📂</span><div>Known CAD<div class="opt-desc">Prior PCI, CABG, documented coronary disease</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpNonacuteCAD','no',()=>{cpRenderNonAcuteNoCadRec();goPage('cp-nonacute-nocad-rec');})"><span class="opt-icon">✗</span><div>No Known CAD<div class="opt-desc">No prior documented coronary artery disease</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acuity')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-nonacute-nocad-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Non-Acute Chest Pain — No Known CAD</div></div></div>
+    <div id="cpNonAcuteNoCadRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-nonacute-cad')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-nonacute-cad-type">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 6</span><div><div class="card-title">CAD Severity</div><div class="card-subtitle">What is the degree of coronary stenosis?</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpNonacuteCADtype','nonobstructive',()=>goPage('cp-nonacute-nonobstr-rec'))"><span class="opt-icon">〰</span><div>Non-Obstructive<div class="opt-desc">Stenosis &lt;50%</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpNonacuteCADtype','obstructive',()=>{cpState.nonacuteHighRisk.clear();document.querySelectorAll('#cpNonacuteHighRiskChecks .check-btn,#cpNonacuteAnginaCheck .check-btn').forEach(b=>b.classList.remove('checked'));goPage('cp-nonacute-obstr');})"><span class="opt-icon">🔴</span><div>Obstructive<div class="opt-desc">Stenosis ≥50%</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-nonacute-cad')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-nonacute-nonobstr-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Non-Acute · Non-Obstructive CAD</div></div></div>
+    <div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Intensification of preventive strategies.</strong> Option to defer further testing. Optimize risk factors: antiplatelet therapy, statins, BP control, lifestyle modification.</div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — If Symptoms Persist</div><div class="rec-text"><ul><li><strong>CCTA ± FFRCT</strong></li></ul></div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-nonacute-cad-type')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-nonacute-obstr">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">STEP 7</span><div><div class="card-title">High-Risk CAD Features & Angina</div><div class="card-subtitle">Select all that apply. Any high-risk feature automatically classifies as high risk.</div></div></div>
+    <div class="tag tag-purple" style="margin-bottom:10px">High-Risk CAD Features</div>
+    <div class="checks-grid checks-grid-1" id="cpNonacuteHighRiskChecks" style="margin-bottom:14px">
+      <button class="check-btn" onclick="cpToggleHRCheck(this,'lm_stenosis_na')"><span class="checkbox">✓</span>Left main stenosis ≥50%</button>
+      <button class="check-btn" onclick="cpToggleHRCheck(this,'ffrct_na')"><span class="checkbox">✓</span>Obstructive CAD with FFR-CT ≤0.80</button>
+    </div>
+    <div class="tag tag-blue" style="margin-bottom:10px">Symptom Burden</div>
+    <div class="checks-grid checks-grid-1" id="cpNonacuteAnginaCheck">
+      <button class="check-btn" onclick="cpToggleHRCheck(this,'frequent_angina_na')"><span class="checkbox">✓</span>Frequent angina (significantly limiting daily activities)</button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-nonacute-cad-type')">← Back</button><button class="btn-primary" onclick="cpEvalNonAcuteObstr()">Evaluate →</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-nonacute-obstr-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Non-Acute · Obstructive CAD</div></div></div>
+    <div id="cpNonAcuteObstrRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-nonacute-obstr')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-acute-cad">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ACUTE PAIN · STEP 5</span><div><div class="card-title">History of CAD</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteCAD','yes',()=>{cpState.acuteCADtype=null;document.querySelectorAll('#page-cp-acute-cad-type .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-acute-cad-type');})"><span class="opt-icon">📂</span><div>Known CAD</div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteCAD','no',()=>{cpState.acuteNoCadTest=null;document.querySelectorAll('#page-cp-acute-nocad-test .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-acute-nocad-test');})"><span class="opt-icon">✗</span><div>No Known CAD</div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acuity')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-acute-nocad-test">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ACUTE · NO CAD</span><div><div class="card-title">Recent Cardiac Testing</div><div class="card-subtitle">Select the most applicable prior test result:</div></div></div>
+    <div class="options-grid options-grid-1">
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteNoCadTest','normal_ccta',()=>{cpRenderAcuteNoCadRec();goPage('cp-acute-nocad-rec');})"><span class="opt-icon">✅</span><div>Normal CCTA ≤2 years OR negative stress test ≤1 year</div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteNoCadTest','inconclusive',()=>{cpRenderAcuteNoCadRec();goPage('cp-acute-nocad-rec');})"><span class="opt-icon">❓</span><div>Inconclusive or mildly abnormal stress test &lt;1 year ago</div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteNoCadTest','abnormal',()=>{cpRenderAcuteNoCadRec();goPage('cp-acute-nocad-rec');})"><span class="opt-icon">⚠</span><div>Prior moderate or severely abnormal test &lt;1 year ago</div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteNoCadTest','no_test',()=>{cpRenderAcuteNoCadRec();goPage('cp-acute-nocad-rec');})"><span class="opt-icon">📋</span><div>No recent cardiac test</div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acute-cad')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-acute-nocad-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Acute Chest Pain — No Known CAD</div></div></div>
+    <div id="cpAcuteNoCadRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acute-nocad-test')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-acute-cad-type">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ACUTE · KNOWN CAD</span><div><div class="card-title">CAD Severity</div></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteCADtype','nonobstructive',()=>goPage('cp-acute-nonobstr-rec'))"><span class="opt-icon">〰</span><div>Non-Obstructive<div class="opt-desc">Stenosis &lt;50%</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'cpAcuteCADtype','obstructive',()=>{cpState.acuteHighRisk.clear();document.querySelectorAll('#cpAcuteHighRiskChecks .check-btn').forEach(b=>b.classList.remove('checked'));goPage('cp-acute-obstr');})"><span class="opt-icon">🔴</span><div>Obstructive<div class="opt-desc">Stenosis ≥50%</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acute-cad')">← Back</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-acute-nonobstr-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Acute Pain · Non-Obstructive CAD</div></div></div>
+    <div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Intensification of preventive strategies.</strong> Optimize medical therapy and risk factor management.</div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Recommended</div><div class="rec-text"><strong>CCTA (Coronary CT Angiography)</strong></div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acute-cad-type')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<div class="page" id="page-cp-acute-obstr">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">ACUTE · OBSTRUCTIVE CAD</span><div><div class="card-title">High-Risk CAD Features</div></div></div>
+    <div class="rec-card class1" style="margin-bottom:16px"><div class="rec-label"><span class="dot"></span>Class I — Always Recommended</div><div class="rec-text"><strong>Intensify gold standard medical therapy.</strong></div></div>
+    <div class="checks-grid checks-grid-1" id="cpAcuteHighRiskChecks">
+      <button class="check-btn" onclick="cpToggleARCheck(this,'lm_stenosis_ac')"><span class="checkbox">✓</span>Left main stenosis ≥50%</button>
+      <button class="check-btn" onclick="cpToggleARCheck(this,'ffrct_ac')"><span class="checkbox">✓</span>Obstructive CAD with FFR-CT ≤0.80</button>
+      <button class="check-btn" onclick="cpToggleARCheck(this,'frequent_sx_ac')"><span class="checkbox">✓</span>Frequent symptoms / angina</button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acute-cad-type')">← Back</button><button class="btn-primary" onclick="cpEvalAcuteObstr()">Evaluate →</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-cp-acute-obstr-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge">RECOMMENDATION</span><div><div class="card-title">Acute Pain · Obstructive CAD</div></div></div>
+    <div id="cpAcuteObstrRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('cp-acute-obstr')">← Back</button><button class="btn-download" onclick="downloadReport('cp')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- ===================== AF PATHWAY ===================== -->
+
+<!-- AF: Patient Info -->
+<div class="page" id="page-af-0">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 1</span><div><div class="card-title">Patient Information</div><div class="card-subtitle">Enter patient demographics for the AF/Flutter evaluation</div></div></div>
+    <div class="field-row" style="margin-bottom:16px">
+      <div class="field-group"><label class="field-label">Patient Name <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="text" id="afName" placeholder="e.g. John Doe"></div>
+      <div class="field-group"><label class="field-label">Medical Record # <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="text" id="afMRN" placeholder="e.g. MRN-001"></div>
+    </div>
+    <div class="field-row-3" style="margin-bottom:20px">
+      <div class="field-group"><label class="field-label">Age <span style="color:var(--red);font-size:10px">*</span></label><input type="number" id="afAge" placeholder="e.g. 68" min="1" max="120" oninput="afUpdateScore()"></div>
+      <div class="field-group"><label class="field-label">Sex <span style="color:var(--red);font-size:10px">*</span></label>
+        <select id="afSex" onchange="afUpdateScore()"><option value="" disabled selected>Select</option><option value="male">Male</option><option value="female">Female</option></select></div>
+      <div class="field-group"><label class="field-label">Date</label><input type="date" id="afDate"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('home')">← Back</button>
+      <button class="btn-primary af-btn" onclick="startAF()">Continue →</button>
+    </div>
+    <div id="afErrorMsg" style="color:var(--red);font-size:13px;margin-top:12px;display:none">Please enter patient age and sex to continue.</div>
+  </div>
+</div>
+
+<!-- AF: CHA2DS2-VASc -->
+<div class="page" id="page-af-1">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 2</span><div><div class="card-title">CHA₂DS₂-VASc Score</div><div class="card-subtitle">Select all risk factors present. Age ≥75 and prior stroke/TIA each score 2 points.</div></div></div>
+    <div id="afScoreDisplay" class="score-display"><div class="score-num" id="afScoreNum">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp">No anticoagulation recommended</span></div></div>
+    <div class="checks-grid" id="afChadChecks">
+      <button class="check-btn" id="af-chk-chf" onclick="afToggleCHAD(this,'chf',1)"><span class="checkbox">✓</span><div>CHF / LV Dysfunction<div style="font-size:11px;color:var(--muted);margin-top:2px">+1 point</div></div></button>
+      <button class="check-btn" id="af-chk-htn" onclick="afToggleCHAD(this,'htn',1)"><span class="checkbox">✓</span><div>Hypertension<div style="font-size:11px;color:var(--muted);margin-top:2px">+1 point</div></div></button>
+      <button class="check-btn" id="af-chk-age6574" onclick="afToggleCHAD(this,'age6574',1)"><span class="checkbox">✓</span><div>Age 65–74 years<div style="font-size:11px;color:var(--muted);margin-top:2px">+1 point</div></div></button>
+      <button class="check-btn" id="af-chk-age75" onclick="afToggleCHAD(this,'age75',2)"><span class="checkbox">✓</span><div>Age ≥75 years<div style="font-size:11px;color:var(--muted);margin-top:2px">+2 points</div></div></button>
+      <button class="check-btn" id="af-chk-dm" onclick="afToggleCHAD(this,'dm',1)"><span class="checkbox">✓</span><div>Diabetes Mellitus<div style="font-size:11px;color:var(--muted);margin-top:2px">+1 point</div></div></button>
+      <button class="check-btn" id="af-chk-stroke" onclick="afToggleCHAD(this,'stroke',2)"><span class="checkbox">✓</span><div>Stroke / TIA / Thromboembolism<div style="font-size:11px;color:var(--muted);margin-top:2px">+2 points</div></div></button>
+      <button class="check-btn" id="af-chk-vasc" onclick="afToggleCHAD(this,'vasc',1)"><span class="checkbox">✓</span><div>Vascular Disease (Prior MI, PAD, Aortic Plaque)<div style="font-size:11px;color:var(--muted);margin-top:2px">+1 point</div></div></button>
+      <button class="check-btn" id="af-chk-female" onclick="afToggleCHAD(this,'female',1)"><span class="checkbox">✓</span><div>Female Sex<div style="font-size:11px;color:var(--muted);margin-top:2px">+1 point</div></div></button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">* Age and sex points are automatically added from Step 1 data.</p>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-0')">← Back</button><button class="btn-primary af-btn" onclick="goPage('af-2')">Continue →</button></div>
+  </div>
+</div>
+
+<!-- AF: Clinical Factors -->
+<div class="page" id="page-af-2">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 3</span><div><div class="card-title">Clinical & Medication Factors</div><div class="card-subtitle">Select all that apply — used for anticoagulant selection and drug recommendations</div></div></div>
+    <div id="afScoreDisplay2" class="score-display" style="margin-bottom:16px"><div class="score-num" id="afScoreNum2">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp2"></span></div></div>
+    <div class="section-divider">Renal & Hepatic</div>
+    <div class="checks-grid" style="margin-bottom:16px">
+      <button class="check-btn" id="af-chk-eskd" onclick="afToggleFactor(this,'eskd')"><span class="checkbox">✓</span><div>End-Stage Kidney Disease<div style="font-size:11px;color:var(--muted);margin-top:2px">CrCl &lt;15 or on dialysis</div></div></button>
+      <button class="check-btn" id="af-chk-liver" onclick="afToggleFactor(this,'liver')"><span class="checkbox">✓</span><div>Liver Disease<div style="font-size:11px;color:var(--muted);margin-top:2px">Hepatic impairment</div></div></button>
+    </div>
+    <div class="section-divider">Anthropometrics & Labs</div>
+    <div class="field-row-3" style="margin-bottom:16px">
+      <div class="field-group"><label class="field-label">Weight (kg)</label><input type="number" id="afWeight" placeholder="e.g. 70" min="20" max="300" oninput="afCheckDoseAdjust()"></div>
+      <div class="field-group"><label class="field-label">Creatinine (mg/dL)</label><input type="number" id="afCreatinine" placeholder="e.g. 1.0" step="0.1" min="0" oninput="afCheckDoseAdjust()"></div>
+      <div class="field-group"><label class="field-label">PCI in last 12 months?</label>
+        <select id="afPCI" onchange="afState.pci=(this.value==='yes')"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+    <div class="section-divider">Cardiac & Pulmonary</div>
+    <div class="checks-grid" style="margin-bottom:16px">
+      <button class="check-btn" id="af-chk-copd" onclick="afToggleFactor(this,'copd')"><span class="checkbox">✓</span>COPD</button>
+      <button class="check-btn" id="af-chk-asthma" onclick="afToggleFactor(this,'asthma')"><span class="checkbox">✓</span>Asthma</button>
+      <button class="check-btn" id="af-chk-shdCad" onclick="afToggleFactor(this,'shdCad')"><span class="checkbox">✓</span><div>Structural Heart Disease — CAD</div></button>
+      <button class="check-btn" id="af-chk-shdMi" onclick="afToggleFactor(this,'shdMi')"><span class="checkbox">✓</span><div>Structural Heart Disease — MI</div></button>
+      <button class="check-btn" id="af-chk-shdLvef" onclick="afToggleFactor(this,'shdLvef')"><span class="checkbox">✓</span><div>Structural Heart Disease — Low LVEF</div></button>
+      <button class="check-btn" id="af-chk-hcm" onclick="afToggleFactor(this,'hcm')"><span class="checkbox">✓</span>Hypertrophic Cardiomyopathy (HCM)</button>
+    </div>
+    <div class="section-divider">ECG / Electrolytes</div>
+    <div class="checks-grid" style="margin-bottom:8px">
+      <button class="check-btn" id="af-chk-qtprol" onclick="afToggleFactor(this,'qtprol')"><span class="checkbox">✓</span>QT Prolongation</button>
+      <button class="check-btn" id="af-chk-hypoK" onclick="afToggleFactor(this,'hypoK')"><span class="checkbox">✓</span>Hypokalemia</button>
+      <button class="check-btn" id="af-chk-hypoMg" onclick="afToggleFactor(this,'hypoMg')"><span class="checkbox">✓</span>Hypomagnesemia</button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-1')">← Back</button><button class="btn-primary af-btn" onclick="goPage('af-3')">Continue →</button></div>
+  </div>
+</div>
+
+<!-- AF: Duration -->
+<div class="page" id="page-af-3">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 4</span><div><div class="card-title">Arrhythmia Duration & Type</div><div class="card-subtitle">Select the most appropriate description of the arrhythmia</div></div></div>
+    <div id="afScoreDisplay3" class="score-display" style="margin-bottom:16px"><div class="score-num" id="afScoreNum3">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp3"></span></div></div>
+    <div class="section-divider">New Onset AF</div>
+    <div class="options-grid options-grid-1" style="margin-bottom:16px">
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','lt48',()=>goPage('af-4'))"><span class="opt-icon">⏱</span><div>New Onset — &lt;48 hours duration<div class="opt-desc">Arrhythmia onset clearly within 48 hours</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','gt48',()=>goPage('af-4'))"><span class="opt-icon">📅</span><div>New Onset — &gt;48 hours duration<div class="opt-desc">Arrhythmia onset beyond 48 hours</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','unknown',()=>goPage('af-4'))"><span class="opt-icon">❓</span><div>New Onset — Unknown duration<div class="opt-desc">Onset timing cannot be determined</div></div></button>
+    </div>
+    <div class="section-divider">Known / Pre-existing AF</div>
+    <div class="options-grid options-grid-1" style="margin-bottom:16px">
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','chronic',()=>goPage('af-4'))"><span class="opt-icon">🔄</span><div>Chronic / Permanent AF<div class="opt-desc">Long-standing, accepted AF — rate control strategy</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','persistent',()=>goPage('af-4'))"><span class="opt-icon">📆</span><div>Persistent AF<div class="opt-desc">Episodes lasting &gt;7 days</div></div></button>
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','paroxysmal',()=>goPage('af-4'))"><span class="opt-icon">⚡</span><div>Paroxysmal AF<div class="opt-desc">Self-terminating episodes, typically &lt;7 days</div></div></button>
+    </div>
+    <div class="section-divider">Postoperative</div>
+    <div class="options-grid options-grid-1">
+      <button class="opt-btn" onclick="selectOpt(this,'afDuration','postop',()=>goPage('af-4'))"><span class="opt-icon">🏥</span><div>Postoperative AF<div class="opt-desc">AF occurring after cardiac or non-cardiac surgery</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-2')">← Back</button></div>
+  </div>
+</div>
+
+<!-- AF: Hemodynamics -->
+<div class="page" id="page-af-4">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 5</span><div><div class="card-title">Hemodynamics & Clinical Status</div><div class="card-subtitle">Enter vital signs and clinical assessment</div></div></div>
+    <div id="afScoreDisplay4" class="score-display" style="margin-bottom:16px"><div class="score-num" id="afScoreNum4">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp4"></span></div></div>
+    <div class="field-row-3" style="margin-bottom:16px">
+      <div class="field-group"><label class="field-label">Systolic BP (mmHg)</label><input type="number" id="afSBP" placeholder="e.g. 120" min="40" max="250"></div>
+      <div class="field-group"><label class="field-label">Heart Rate (bpm)</label><input type="number" id="afHR" placeholder="e.g. 110" min="20" max="300"></div>
+      <div class="field-group"><label class="field-label">Mental Status</label>
+        <select id="afMental"><option value="normal">Normal</option><option value="altered">Altered</option></select></div>
+    </div>
+    <div class="section-divider">Special Clinical Situations</div>
+    <div class="checks-grid" style="margin-bottom:8px">
+      <button class="check-btn" id="af-chk-acs" onclick="afToggleClinical(this,'acs')"><span class="checkbox">✓</span><div>Acute Coronary Syndrome (ACS)<div style="font-size:11px;color:var(--muted);margin-top:2px">Active ischemia / NSTEMI / STEMI</div></div></button>
+      <button class="check-btn" id="af-chk-preexcit" onclick="afToggleClinical(this,'preexcit')"><span class="checkbox">✓</span><div>Pre-excitation on ECG (WPW)<div style="font-size:11px;color:var(--muted);margin-top:2px">Delta waves / short PR interval</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-3')">← Back</button><button class="btn-primary af-btn" onclick="afEvalHemodynamics()">Generate Recommendations →</button></div>
+  </div>
+</div>
+
+<!-- AF: Unstable / Emergency -->
+<div class="page" id="page-af-emergency">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">URGENT</span><div><div class="card-title" style="color:#ef4444">⚠ Hemodynamic Instability</div><div class="card-subtitle">Immediate intervention required</div></div></div>
+    <div id="afEmergencyContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-4')">← Back</button><button class="btn-download" onclick="downloadReport('af')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- AF: Valve Question -->
+<div class="page" id="page-af-valve">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 6</span><div><div class="card-title">Valvular / Prosthetic Conditions</div><div class="card-subtitle">Does the patient have any of the following? (select all that apply)</div></div></div>
+    <div id="afScoreDisplay5" class="score-display" style="margin-bottom:16px"><div class="score-num" id="afScoreNum5">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp5"></span></div></div>
+    <div class="checks-grid checks-grid-1" style="margin-bottom:20px">
+      <button class="check-btn" id="af-chk-ms" onclick="afToggleValve(this,'ms')"><span class="checkbox">✓</span>Moderate or Severe Mitral Stenosis</button>
+      <button class="check-btn" id="af-chk-mechvalve" onclick="afToggleValve(this,'mechvalve')"><span class="checkbox">✓</span>Mechanical Prosthetic Valve</button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-4')">← Back</button><button class="btn-primary af-btn" onclick="afEvalValve()">Continue →</button></div>
+  </div>
+</div>
+
+<!-- AF: HCM Question -->
+<div class="page" id="page-af-hcm">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">AF · STEP 7</span><div><div class="card-title">Hypertrophic Cardiomyopathy</div><div class="card-subtitle">Does the patient have hypertrophic cardiomyopathy (HCM)?</div></div></div>
+    <div id="afScoreDisplay7" class="score-display" style="margin-bottom:20px"><div class="score-num" id="afScoreNum7">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp7"></span></div></div>
+    <div class="options-grid options-grid-2">
+      <button class="opt-btn" onclick="afSelectHCM(this,true)"><span class="opt-icon">✓</span><div>Yes — HCM confirmed<div class="opt-desc">Hypertrophic cardiomyopathy diagnosed</div></div></button>
+      <button class="opt-btn" onclick="afSelectHCM(this,false)"><span class="opt-icon">✗</span><div>No HCM<div class="opt-desc">No hypertrophic cardiomyopathy</div></div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-valve')">← Back</button></div>
+  </div>
+</div>
+
+<!-- AF: Full Recommendation -->
+<div class="page" id="page-af-rec">
+  <div class="card">
+    <div class="card-header"><span class="step-badge af">RECOMMENDATIONS</span><div><div class="card-title">AF/Flutter Management Plan</div><div class="card-subtitle">Evidence-based recommendations based on patient profile</div></div></div>
+    <div id="afScoreDisplay6" class="score-display" style="margin-bottom:20px"><div class="score-num" id="afScoreNum6">0</div><div class="score-label"><strong>CHA₂DS₂-VASc Score</strong><span id="afScoreInterp6"></span></div></div>
+    <div id="afRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('af-hcm')">← Back</button><button class="btn-download" onclick="downloadReport('af')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+
+<!-- ===================== SYNCOPE PATHWAY ===================== -->
+<!-- SY-0: Patient Info -->
+<div class="page" id="page-sy-0">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · STEP 1</span><div><div class="card-title">Patient Information</div><div class="card-subtitle">Enter patient demographics for the syncope evaluation</div></div></div>
+    <div class="field-row" style="margin-bottom:16px">
+      <div class="field-group"><label class="field-label">Patient Name <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="text" id="syName" placeholder="e.g. Jane Doe"></div>
+      <div class="field-group"><label class="field-label">Medical Record # <span style="color:var(--muted);font-size:10px">(optional)</span></label><input type="text" id="syMRN" placeholder="e.g. MRN-001"></div>
+    </div>
+    <div class="field-row-3" style="margin-bottom:20px">
+      <div class="field-group"><label class="field-label">Age <span style="color:var(--red);font-size:10px">*</span></label><input type="number" id="syAge" placeholder="e.g. 55" min="1" max="120"></div>
+      <div class="field-group"><label class="field-label">Sex <span style="color:var(--red);font-size:10px">*</span></label>
+        <select id="sySex"><option value="" disabled selected>Select</option><option value="male">Male</option><option value="female">Female</option></select></div>
+      <div class="field-group"><label class="field-label">Date</label><input type="date" id="syDate"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('home')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2);box-shadow:0 4px 16px rgba(6,182,212,0.3)" onclick="startSY()">Continue →</button>
+    </div>
+    <div id="syErrorMsg" style="color:var(--red);font-size:13px;margin-top:12px;display:none">Please enter patient age and sex to continue.</div>
+  </div>
+</div>
+
+<!-- SY-1: Cardiac Features -->
+<div class="page" id="page-sy-1">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · STEP 2</span><div><div class="card-title">Cardiac Syncope Features</div><div class="card-subtitle">Select <strong>all</strong> features present. Any selection raises concern for cardiac syncope.</div></div></div>
+    <div class="checks-grid" id="syCardiacChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'cardiac','shd')"><span class="checkbox">✓</span>History of established structural heart disease</button>
+      <button class="check-btn" onclick="syToggle(this,'cardiac','palpitations')"><span class="checkbox">✓</span>Short prodromal symptoms such as palpitations</button>
+      <button class="check-btn" onclick="syToggle(this,'cardiac','abrupt')"><span class="checkbox">✓</span>Abrupt loss of consciousness without warning signs</button>
+      <button class="check-btn" onclick="syToggle(this,'cardiac','exertion')"><span class="checkbox">✓</span>Syncope occurring during physical exertion</button>
+      <button class="check-btn" onclick="syToggle(this,'cardiac','supine')"><span class="checkbox">✓</span>Syncope while lying supine</button>
+      <button class="check-btn" onclick="syToggle(this,'cardiac','sitting')"><span class="checkbox">✓</span>Syncope in the sitting position</button>
+      <button class="check-btn" onclick="syToggle(this,'cardiac','infrequent')"><span class="checkbox">✓</span>Infrequent episodes</button>
+      <button class="check-btn" id="syCardiacNoneBtn" onclick="syNoneOf(this,'cardiac','syCardiacNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-0')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalCardiac()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-2: Non-Cardiac Features -->
+<div class="page" id="page-sy-2">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · STEP 3</span><div><div class="card-title">Non-Cardiac Syncope Features</div><div class="card-subtitle">Select <strong>all</strong> features present</div></div></div>
+    <div class="checks-grid" id="syNonCardiacChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','young')"><span class="checkbox">✓</span>Younger individual</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','nocardiac')"><span class="checkbox">✓</span>No history of underlying cardiac disease</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','upright')"><span class="checkbox">✓</span>Syncope exclusively in the upright position</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','posture')"><span class="checkbox">✓</span>Triggered by changes in posture (lying/sitting to standing)</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','triggers')"><span class="checkbox">✓</span>Identifiable triggers: dehydration, pain, emotional stress, medical settings</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','prodrome')"><span class="checkbox">✓</span>Prodromal symptoms: nausea, vomiting, warmth, flushing</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','situational')"><span class="checkbox">✓</span>Situational triggers: coughing, laughing, urination, defecation, swallowing</button>
+      <button class="check-btn" onclick="syToggle(this,'noncardiac','frequent')"><span class="checkbox">✓</span>Frequent episodes</button>
+      <button class="check-btn" id="syNonCardiacNoneBtn" onclick="syNoneOf(this,'noncardiac','syNonCardiacNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-1')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalNonCardiac()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-3: Cardiac Workup -->
+<div class="page" id="page-sy-3">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy" style="background:linear-gradient(135deg,#ef4444,#dc2626)">CARDIAC RISK</span><div><div class="card-title">Cardiac Workup Findings</div><div class="card-subtitle">Select <strong>all</strong> findings present to identify the probable etiology</div></div></div>
+    <div class="section-divider">Valvular / Structural</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','murmur')"><span class="checkbox">✓</span>Heart murmur</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','valvhx')"><span class="checkbox">✓</span>History of cardiac valvular disease</button>
+    </div>
+    <div class="section-divider">Ischemia / ACS</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','ecgischemia')"><span class="checkbox">✓</span>ECG changes compatible with ischemia or infarction</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','troponin')"><span class="checkbox">✓</span>Elevated cardiac biomarkers (2 sets troponin — both positive or 2nd positive)</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','chestpain')"><span class="checkbox">✓</span>Chest pain</button>
+    </div>
+    <div class="section-divider">Aortic Syndrome</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','backpain')"><span class="checkbox">✓</span>Chest pain radiating to the back</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','bpdiff_arms')"><span class="checkbox">✓</span>Difference in BP between 2 arms</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','bpdiff_limbs')"><span class="checkbox">✓</span>Difference in BP between upper and lower limbs</button>
+    </div>
+    <div class="section-divider">Tamponade / Effusion</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','jvd')"><span class="checkbox">✓</span>Distended jugular veins</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','muffled')"><span class="checkbox">✓</span>Muffled heart sounds</button>
+    </div>
+    <div class="section-divider">Pulmonary Embolism</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','dyspnea')"><span class="checkbox">✓</span>Acute dyspnea</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','dvt')"><span class="checkbox">✓</span>Signs of DVT</button>
+    </div>
+    <div class="section-divider">Arrhythmia</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','sinustachy')"><span class="checkbox">✓</span>Sinus tachycardia</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','svt')"><span class="checkbox">✓</span>Supraventricular arrhythmia</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','afib')"><span class="checkbox">✓</span>Atrial fibrillation</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','aflutter')"><span class="checkbox">✓</span>Atrial flutter</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','vt')"><span class="checkbox">✓</span>Ventricular arrhythmia</button>
+    </div>
+    <div class="section-divider">Bradycardia / Conduction</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','sinusbrad')"><span class="checkbox">✓</span>Sinus bradycardia or bradycardia alternating with tachycardia</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','avblock')"><span class="checkbox">✓</span>AV block type 2 or 3</button>
+    </div>
+    <div class="section-divider">Inherited / Channelopathies</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','longqt')"><span class="checkbox">✓</span>Long QT</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','shortqt')"><span class="checkbox">✓</span>Short QT</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','brugada')"><span class="checkbox">✓</span>Signs of Brugada (coved ST elevation &gt;2mm V1–V3 with negative T wave)</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','arvc')"><span class="checkbox">✓</span>Signs of ARVC (Epsilon wave V1 or prolonged S-wave upstroke V2)</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','hcmecg')"><span class="checkbox">✓</span>Signs of HCM on ECG (increased precordial voltages, dagger-like Q waves)</button>
+    </div>
+    <div class="section-divider">Implanted Device</div>
+    <div class="checks-grid" style="margin-bottom:12px">
+      <button class="check-btn" onclick="syToggle(this,'cwk','ppm')"><span class="checkbox">✓</span>Pacemaker (PPM)</button>
+      <button class="check-btn" onclick="syToggle(this,'cwk','icd')"><span class="checkbox">✓</span>ICD (Implantable Cardioverter Defibrillator)</button>
+    </div>
+    <div class="checks-grid checks-grid-1" style="margin-bottom:20px">
+      <button class="check-btn" id="syCwkNoneBtn" onclick="syNoneOf(this,'cwk','syCwkNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these findings are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-1')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalCardiacWorkup()">Generate Recommendations →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-4: Cardiac Recommendation -->
+<div class="page" id="page-sy-4">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Syncope — Cardiac Evaluation</div><div class="card-subtitle">Based on selected cardiac findings</div></div></div>
+    <div id="syCardiacRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-3')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-5: VVS Features -->
+<div class="page" id="page-sy-5">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · REFLEX</span><div><div class="card-title">Vasovagal Syncope Features</div><div class="card-subtitle">Select <strong>all</strong> features present</div></div></div>
+    <div class="checks-grid" id="syVVSChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'vvs','standing30')"><span class="checkbox">✓</span>Occurs after standing &gt;30 seconds or in response to emotional stress or pain</button>
+      <button class="check-btn" onclick="syToggle(this,'vvs','sweating')"><span class="checkbox">✓</span>Associated with sweating (diaphoresis)</button>
+      <button class="check-btn" onclick="syToggle(this,'vvs','warmth')"><span class="checkbox">✓</span>Often accompanied by a sensation of warmth</button>
+      <button class="check-btn" onclick="syToggle(this,'vvs','nausea')"><span class="checkbox">✓</span>May include nausea</button>
+      <button class="check-btn" onclick="syToggle(this,'vvs','pallor')"><span class="checkbox">✓</span>Can present with pallor</button>
+      <button class="check-btn" onclick="syToggle(this,'vvs','fatigue')"><span class="checkbox">✓</span>Commonly followed by fatigue</button>
+      <button class="check-btn" id="syVVSNoneBtn" onclick="syNoneOf(this,'vvs','syVVSNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-2')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalVVS()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-6: VVS Recommendation -->
+<div class="page" id="page-sy-6">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Vasovagal Syncope</div></div></div>
+    <div id="syVVSRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-5')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-7: Carotid Sinus Features -->
+<div class="page" id="page-sy-7">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · REFLEX</span><div><div class="card-title">Carotid Sinus Syndrome Features</div><div class="card-subtitle">Select <strong>all</strong> features present</div></div></div>
+    <div class="checks-grid" id="syCSChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'cs','headrot')"><span class="checkbox">✓</span>Episodes triggered by forceful head rotation</button>
+      <button class="check-btn" onclick="syToggle(this,'cs','collar')"><span class="checkbox">✓</span>Provoked by tight collars, shaving, or neck massage</button>
+      <button class="check-btn" onclick="syToggle(this,'cs','tumor')"><span class="checkbox">✓</span>Possible contribution from nearby tumors or enlarged lymph nodes</button>
+      <button class="check-btn" onclick="syToggle(this,'cs','ci')"><span class="checkbox">✓</span>Carotid massage induces pause ≥3 seconds or AV block (Cardioinhibitory)</button>
+      <button class="check-btn" onclick="syToggle(this,'cs','vd')"><span class="checkbox">✓</span>Carotid massage induces BP fall ≥50 mmHg (Vasodepressor)</button>
+      <button class="check-btn" onclick="syToggle(this,'cs','mixed')"><span class="checkbox">✓</span>Carotid massage induces both pause and BP fall (Mixed)</button>
+      <button class="check-btn" id="syCSNoneBtn" onclick="syNoneOf(this,'cs','syCSNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-5')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalCS()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-8: Carotid Sinus Recommendation -->
+<div class="page" id="page-sy-8">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Carotid Sinus Syndrome</div></div></div>
+    <div id="syCSRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-7')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-9: Orthostatic Features -->
+<div class="page" id="page-sy-9">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · AUTONOMIC</span><div><div class="card-title">Orthostatic Hypotension Features</div><div class="card-subtitle">Select <strong>all</strong> features present</div></div></div>
+    <div class="checks-grid checks-grid-1" id="syOHChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'oh','classic20')"><span class="checkbox">✓</span>Decrease in SBP ≥20 mmHg or DBP ≥10 mmHg upon standing</button>
+      <button class="check-btn" onclick="syToggle(this,'oh','immediate')"><span class="checkbox">✓</span>Transient BP drop within 15 seconds of standing, with presyncope or syncope</button>
+      <button class="check-btn" onclick="syToggle(this,'oh','classic3')"><span class="checkbox">✓</span>Sustained drop in SBP or DBP within 3 minutes of standing</button>
+      <button class="check-btn" onclick="syToggle(this,'oh','delayed')"><span class="checkbox">✓</span>Sustained drop in SBP or DBP occurring after more than 3 minutes of standing</button>
+      <button class="check-btn" onclick="syToggle(this,'oh','neurogenic')"><span class="checkbox">✓</span>Dysfunction of the autonomic nervous system (not solely due to environmental triggers)</button>
+      <button class="check-btn" id="syOHNoneBtn" onclick="syNoneOf(this,'oh','syOHNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-7')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalOH()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-10: OH Recommendation -->
+<div class="page" id="page-sy-10">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Orthostatic Hypotension</div></div></div>
+    <div id="syOHRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-9')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-11: POTS Features -->
+<div class="page" id="page-sy-11">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · AUTONOMIC</span><div><div class="card-title">POTS Features</div><div class="card-subtitle">Postural Orthostatic Tachycardia Syndrome — select <strong>all</strong> features present</div></div></div>
+    <div class="checks-grid checks-grid-1" id="syPOTSChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'pots','symptoms')"><span class="checkbox">✓</span>Lightheadedness, palpitations, tremor, weakness, blurred vision, or reduced exercise tolerance when standing</button>
+      <button class="check-btn" onclick="syToggle(this,'pots','hr30')"><span class="checkbox">✓</span>Increase in HR &gt;30 bpm lying to standing (&gt;40 bpm in ages 12–19 years)</button>
+      <button class="check-btn" onclick="syToggle(this,'pots','nooh')"><span class="checkbox">✓</span>No orthostatic hypotension (SBP drop &lt;20 mmHg)</button>
+      <button class="check-btn" id="syPOTSNoneBtn" onclick="syNoneOf(this,'pots','syPOTSNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-9')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalPOTS()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-12: POTS Recommendation -->
+<div class="page" id="page-sy-12">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">POTS — Postural Tachycardia Syndrome</div></div></div>
+    <div id="syPOTSRecContent"></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-11')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-13: Inappropriate Sinus Tachycardia -->
+<div class="page" id="page-sy-13">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · OTHER</span><div><div class="card-title">Inappropriate Sinus Tachycardia</div><div class="card-subtitle">Does the patient have resting sinus HR &gt;100 bpm, average 24h HR &gt;90 bpm, not explained by a primary cause, with bothersome palpitations?</div></div></div>
+    <div class="options-grid options-grid-2" style="margin-bottom:20px">
+      <button class="opt-btn" onclick="sySelectIST(this,true)"><span class="opt-icon">✓</span><div>Yes — features present</div></button>
+      <button class="opt-btn" onclick="sySelectIST(this,false)"><span class="opt-icon">✗</span><div>No — features absent</div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-11')">← Back</button></div>
+  </div>
+</div>
+
+<!-- SY-14: IST Recommendation -->
+<div class="page" id="page-sy-14">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Inappropriate Sinus Tachycardia</div></div></div>
+    <div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I</div><div class="rec-text">Identify and manage all reversible causes of sinus tachycardia.</div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa</div><div class="rec-text"><strong>Ivabradine</strong> — may be beneficial for the treatment of inappropriate sinus tachycardia.</div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-13')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-15: Seizure Check -->
+<div class="page" id="page-sy-15">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · OTHER</span><div><div class="card-title">Seizure Features</div><div class="card-subtitle">Is there unresponsiveness followed by amnesia?</div></div></div>
+    <div class="options-grid options-grid-2" style="margin-bottom:20px">
+      <button class="opt-btn" onclick="sySelectSeizure(this,true)"><span class="opt-icon">✓</span><div>Yes — unresponsiveness + amnesia</div></button>
+      <button class="opt-btn" onclick="sySelectSeizure(this,false)"><span class="opt-icon">✗</span><div>No</div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-13')">← Back</button></div>
+  </div>
+</div>
+
+<!-- SY-16: Seizure Recommendation -->
+<div class="page" id="page-sy-16">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Suspected Seizure</div></div></div>
+    <div class="rec-card alert"><div class="rec-label"><span class="dot"></span>Probable Diagnosis: Seizure</div><div class="rec-text"><strong>Hospital admission</strong> and <strong>neurology consultation</strong> are recommended for further evaluation and management.</div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-15')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-17: Psychogenic / Other -->
+<div class="page" id="page-sy-17">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · OTHER</span><div><div class="card-title">Psychogenic Syncope Features</div><div class="card-subtitle">Select <strong>all</strong> features present</div></div></div>
+    <div class="checks-grid checks-grid-1" id="syPsychChecks" style="margin-bottom:20px">
+      <button class="check-btn" onclick="syToggle(this,'psych','long')"><span class="checkbox">✓</span>Events may last from minutes to several hours</button>
+      <button class="check-btn" onclick="syToggle(this,'psych','frequent')"><span class="checkbox">✓</span>Often occur frequently</button>
+      <button class="check-btn" onclick="syToggle(this,'psych','multiday')"><span class="checkbox">✓</span>Can happen multiple times within a single day</button>
+      <button class="check-btn" id="syPsychNoneBtn" onclick="syNoneOf(this,'psych','syPsychNoneBtn')" style="border-color:rgba(16,185,129,0.3);margin-top:6px"><span class="checkbox" style="border-color:rgba(16,185,129,0.5)">✓</span><span style="color:#a7f3d0"><strong>None of these features are applicable</strong></span></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goPage('sy-15')">← Back</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" onclick="syEvalPsych()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SY-18: Psychogenic Recommendation -->
+<div class="page" id="page-sy-18">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Psychogenic Syncope</div></div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Suspected Diagnosis</div><div class="rec-text"><strong>Psychogenic (functional) syncope</strong> — consider psychiatric evaluation and psychological support.</div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-17')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-19: Cataplexy Check -->
+<div class="page" id="page-sy-19">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · OTHER</span><div><div class="card-title">Cataplexy Features</div><div class="card-subtitle">Is there flaccid collapse and unresponsiveness <strong>without</strong> post-event amnesia?</div></div></div>
+    <div class="options-grid options-grid-2" style="margin-bottom:20px">
+      <button class="opt-btn" onclick="sySelectCataplexy(this,true)"><span class="opt-icon">✓</span><div>Yes — flaccid collapse, no amnesia</div></button>
+      <button class="opt-btn" onclick="sySelectCataplexy(this,false)"><span class="opt-icon">✗</span><div>No</div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-17')">← Back</button></div>
+  </div>
+</div>
+
+<!-- SY-20: Cataplexy Recommendation -->
+<div class="page" id="page-sy-20">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Possible Cataplexy</div></div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Possible Diagnosis: Cataplexy</div><div class="rec-text">Consider referral to neurology for evaluation of narcolepsy/cataplexy. Post-event amnesia is <strong>absent</strong>, which helps differentiate from seizure.</div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-19')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+<!-- SY-21: Metabolic Check -->
+<div class="page" id="page-sy-21">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">SYNCOPE · OTHER</span><div><div class="card-title">Metabolic Disorder Features</div><div class="card-subtitle">Does the loss of consciousness typically last <strong>longer than usual</strong> transient loss?</div></div></div>
+    <div class="options-grid options-grid-2" style="margin-bottom:20px">
+      <button class="opt-btn" onclick="sySelectMetabolic(this,true)"><span class="opt-icon">✓</span><div>Yes — prolonged episode</div></button>
+      <button class="opt-btn" onclick="sySelectMetabolic(this,false)"><span class="opt-icon">✗</span><div>No — unclear etiology</div></button>
+    </div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-19')">← Back</button></div>
+  </div>
+</div>
+
+<!-- SY-22: Metabolic Recommendation -->
+<div class="page" id="page-sy-22">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Suspected Metabolic Disorder</div></div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Consider Metabolic Causes</div><div class="rec-text">
+      Evaluate for:<br>
+      • <strong>Hyponatremia</strong> — confusion, seizures, prolonged altered consciousness<br>
+      • <strong>Hypercapnia</strong> (COPD) — somnolence, decreased consciousness<br>
+      • <strong>Uremia</strong> — encephalopathy with prolonged altered mental status<br>
+      • <strong>Hepatic encephalopathy</strong> — fluctuating impaired consciousness<br>
+      • <strong>Thyroid disorders</strong><br>
+      • <strong>Severe hyperglycemia / DKA</strong>
+    </div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-21')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+
+<!-- SY-23: Unclear Etiology — Hospitalize -->
+<div class="page" id="page-sy-23">
+  <div class="card">
+    <div class="card-header"><span class="step-badge sy">RECOMMENDATION</span><div><div class="card-title">Syncope — Unclear Etiology</div></div></div>
+    <div class="rec-card alert"><div class="rec-label"><span class="dot"></span>Hospital Admission Recommended</div><div class="rec-text">
+      <strong>Diagnosis has not been established.</strong> Hospitalization is recommended to:<br><br>
+      • Rule out cardiac syncope with continuous monitoring and further testing<br>
+      • Perform ECG, continuous telemetry, and echocardiogram (TTE)<br>
+      • Obtain troponin and NT-proBNP<br>
+      • Consider extended cardiac monitoring and specialist consultation<br>
+      • Pursue further investigations guided by clinical findings
+    </div></div>
+    <div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Driving Restriction</div><div class="rec-text"><strong>1 month</strong> driving restriction until a diagnosis is established and risk is assessed.</div></div>
+    <div class="btn-row"><button class="btn-back" onclick="goPage('sy-21')">← Back</button><button class="btn-download" onclick="downloadReport('sy')">⬇ Download Report</button></div>
+  </div>
+  <div class="disclaimer"><span class="disclaimer-icon">⚠️</span><span>This tool supports clinical decision-making and should <strong>not</strong> replace clinical reasoning or direct patient evaluation.</span></div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ============================================================
+// GLOBAL NAV
+// ============================================================
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('page-'+id);
+  if(t){t.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+  updateProgress(id);
+  // refresh score displays on AF pages
+  if(id.startsWith('af-')){afRefreshAllScores();}
+}
+function updateProgress(id){
+  const order=['home','cp-0','cp-1','cp-stability','cp-acuity','cp-nonacute-cad','cp-nonacute-cad-type','cp-nonacute-obstr','cp-acute-cad','cp-acute-nocad-test','cp-acute-cad-type','cp-acute-obstr','af-0','af-1','af-2','af-3','af-4','af-valve','af-hcm','af-rec'];
+  const idx=order.indexOf(id);
+  const pct=idx>=0?Math.round((idx/order.length)*100):5;
+  document.getElementById('progressBar').style.width=pct+'%';
+}
+function selectOpt(btn,key,value,callback){
+  btn.closest('.options-grid,.card').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  // Store directly into the right state object with the full key
+  if(key.startsWith('cp'))cpState[key]=value;
+  else if(key.startsWith('af'))afState[key]=value;
+  if(callback)setTimeout(callback,260);
+}
+function selectPathway(p){
+  document.querySelectorAll('.pathway-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelector('.pathway-card.'+p).classList.add('selected');
+  setTimeout(()=>goPage(p==='cp'?'cp-0':p==='af'?'af-0':'sy-0'),260);
+}
+
+// ============================================================
+// CHEST PAIN STATE & LOGIC
+// ============================================================
+const cpState={name:'',date:'',age:null,sex:'',mrn:'',riskLevel:'',cpSymptoms:null,cpLmStent:null,cpAscvdScore:null,cpFamHx:null,unstableFeatures:new Set(),stableNone:false,cpAcuity:null,cpNonacuteCAD:null,cpNonacuteCADtype:null,nonacuteHighRisk:new Set(),cpAcuteCAD:null,cpAcuteNoCadTest:null,cpAcuteCADtype:null,acuteHighRisk:new Set()};
+function cpCalcRisk(age,sex){if(!age||!sex)return'';age=parseInt(age);if(sex==='male'){if(age<=39)return'low';if(age<=69)return'intermediate';return'high';}else{if(age<=59)return'low';return'intermediate';}}
+function cpRiskBadgeHTML(risk){if(!risk)return'';const l={low:'Low Risk',intermediate:'Intermediate Risk',high:'High Risk'};const c={low:'risk-low',intermediate:'risk-intermediate',high:'risk-high'};const i={low:'🟢',intermediate:'🟡',high:'🔴'};return`<span class="risk-indicator ${c[risk]}">${i[risk]} ${l[risk]}</span>`;}
+document.getElementById('cpAge').addEventListener('input',cpUpdateRisk);
+document.getElementById('cpSex').addEventListener('change',cpUpdateRisk);
+function cpUpdateRisk(){const a=document.getElementById('cpAge').value;const s=document.getElementById('cpSex').value;const r=cpCalcRisk(a,s);const p=document.getElementById('cpRiskPreview');const b=document.getElementById('cpRiskBadge');if(r){p.style.display='block';b.innerHTML=cpRiskBadgeHTML(r);}else{p.style.display='none';}}
+function startCP(){const a=document.getElementById('cpAge').value;const s=document.getElementById('cpSex').value;if(!a||!s){document.getElementById('cpErrorMsg').style.display='block';return;}document.getElementById('cpErrorMsg').style.display='none';cpState.name=document.getElementById('cpName').value;cpState.date=document.getElementById('cpDate').value;cpState.age=parseInt(a);cpState.sex=s;cpState.mrn=document.getElementById('cpMRN').value;cpState.riskLevel=cpCalcRisk(a,s);document.getElementById('cpRiskBadge2').innerHTML=cpRiskBadgeHTML(cpState.riskLevel);goPage('cp-1');}
+function goCPChestPain(){cpState.unstableFeatures.clear();cpState.stableNone=false;document.querySelectorAll('#cpUnstableChecks .check-btn').forEach(b=>b.classList.remove('checked'));goPage('cp-stability');}
+function goCPAsymptomatic(){goPage('cp-asym-1');}
+function cpPreviewAscvd(){const v=parseFloat(document.getElementById('cpAscvdScore').value);const p=document.getElementById('cpAscvdPreview');if(isNaN(v)){p.innerHTML='';return;}let label,cls;if(v<5){label='Low Risk (<5%)';cls='risk-low';}else if(v<=20){label='Intermediate Risk (5–20%)';cls='risk-intermediate';}else{label='High Risk (>20%)';cls='risk-high';}p.innerHTML=`<span class="risk-indicator ${cls}">${label}</span>`;}
+function cpEvalAscvd(){const v=parseFloat(document.getElementById('cpAscvdScore').value);if(isNaN(v)){alert('Please enter the ASCVD score.');return;}cpState.cpAscvdScore=v;if(v<5){cpState.cpFamHx=null;document.querySelectorAll('#page-cp-asym-famhx .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-asym-famhx');}else{cpRenderAsymRec();goPage('cp-asym-rec');}}
+function cpRenderAsymRec(){
+  const el=document.getElementById('cpAsymRecContent');
+  const s=cpState.cpAscvdScore;
+  let html='';
+  if(s<5){
+    if(cpState.cpFamHx==='yes'){
+      html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Calcium Scoring (CAC score)</strong> — family history of premature CAD warrants coronary calcium scoring for further risk stratification.</div></div>`;
+      document.getElementById('cpAsymRecBack').onclick=()=>goPage('cp-asym-famhx');
+    } else {
+      html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>No further cardiac testing indicated</strong> in the absence of additional risk factors.</div></div>`;
+      document.getElementById('cpAsymRecBack').onclick=()=>goPage('cp-asym-famhx');
+    }
+  } else if(s<=20){
+    html=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Recommended</div><div class="rec-text"><strong>Calcium Scoring (CAC score)</strong> — intermediate ASCVD risk (${s}%) warrants calcium scoring for risk stratification.</div></div>`;
+    document.getElementById('cpAsymRecBack').onclick=()=>goPage('cp-asym-ascvd');
+  } else {
+    html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>High ASCVD risk (${s}%)</strong> — Initiate or intensify preventive medical therapy. Consider cardiology referral.</div></div>`;
+    document.getElementById('cpAsymRecBack').onclick=()=>goPage('cp-asym-ascvd');
+  }
+  el.innerHTML=html;
+}
+function cpToggleCheck(btn,key){btn.classList.toggle('checked');if(btn.classList.contains('checked')){const nb=document.getElementById('cpNoneBtn');if(nb)nb.classList.remove('checked');cpState.stableNone=false;cpState.unstableFeatures.add(key);}else{cpState.unstableFeatures.delete(key);}}
+function cpToggleHRCheck(btn,key){btn.classList.toggle('checked');if(btn.classList.contains('checked'))cpState.nonacuteHighRisk.add(key);else cpState.nonacuteHighRisk.delete(key);}
+function cpToggleARCheck(btn,key){btn.classList.toggle('checked');if(btn.classList.contains('checked'))cpState.acuteHighRisk.add(key);else cpState.acuteHighRisk.delete(key);}
+function cpSelectNone(btn){document.querySelectorAll('#cpUnstableChecks .check-btn:not(#cpNoneBtn)').forEach(b=>{b.classList.remove('checked');});cpState.unstableFeatures.clear();btn.classList.toggle('checked');cpState.stableNone=btn.classList.contains('checked');}
+function cpEvalStability(){const anyChecked=cpState.unstableFeatures.size>0;const noneSelected=document.getElementById('cpNoneBtn').classList.contains('checked');if(!anyChecked&&!noneSelected){alert('Please select at least one criterion, or select "None of these criteria are present".');return;}if(cpState.unstableFeatures.size>0){goPage('cp-unstable');}else{cpState.cpAcuity=null;document.querySelectorAll('#page-cp-acuity .opt-btn').forEach(b=>b.classList.remove('selected'));goPage('cp-acuity');}}
+function cpRenderNonAcuteNoCadRec(){
+  const el=document.getElementById('cpNonAcuteNoCadRecContent');
+  const risk=cpState.riskLevel;
+  let html=cpRiskBadgeHTML(risk)+'<div style="margin-top:16px">';
+  if(risk==='low'){
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>No further testing required.</strong> Reassure and address modifiable risk factors.</div></div>`;
+    html+=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Consider</div><div class="rec-text"><ul><li><strong>Calcium Scoring (CAC)</strong></li><li><strong>Exercise Stress Testing (Exercise ECG)</strong></li></ul></div></div>`;
+  } else if(risk==='intermediate'){
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>CCTA</strong> (Coronary CT Angiography)</div></div>`;
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Stress Testing</strong> — Stress CMR, Stress PET, Stress SPECT, or Stress Echocardiography</div></div>`;
+    html+=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Consider</div><div class="rec-text"><strong>Exercise ECG</strong></div></div>`;
+  } else {
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>CCTA</strong> (Coronary CT Angiography)</div></div>`;
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Stress Testing</strong> — Stress CMR, Stress PET, Stress SPECT, or Stress Echocardiography</div></div>`;
+    html+=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Consider</div><div class="rec-text"><strong>Exercise ECG</strong></div></div>`;
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Also Consider</div><div class="rec-text"><strong>Direct Invasive Coronary Angiography</strong> — if the cardiologist deems it clinically reasonable given the high-risk profile.</div></div>`;
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+function cpEvalNonAcuteObstr(){
+  const hr=cpState.nonacuteHighRisk.has('lm_stenosis_na')||cpState.nonacuteHighRisk.has('ffrct_na');
+  const ang=cpState.nonacuteHighRisk.has('frequent_angina_na');
+  const el=document.getElementById('cpNonAcuteObstrRecContent');
+  let html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Always Recommended</div><div class="rec-text"><strong>Intensify gold standard medical therapy.</strong></div></div>`;
+  if(hr||ang){
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Invasive Coronary Angiography ± FFR</strong> — high-risk features (left main ≥50%, FFR-CT ≤0.80) and/or frequent angina present.</div></div>`;
+  } else {
+    html+=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Recommended</div><div class="rec-text"><strong>Stress Testing</strong> — Stress CMR, Stress PET, Stress SPECT, or Stress Echocardiography</div></div>`;
+    html+=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Consider</div><div class="rec-text"><strong>Exercise ECG</strong></div></div>`;
+  }
+  el.innerHTML=html;
+  goPage('cp-nonacute-obstr-rec');
+}
+function cpRenderAcuteNoCadRec(){
+  const el=document.getElementById('cpAcuteNoCadRecContent');
+  const t=cpState.cpAcuteNoCadTest;
+  let html='';
+  if(t==='normal_ccta'){
+    html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — No Additional Testing Required</div><div class="rec-text">Normal CCTA ≤2 years or negative stress test ≤1 year with adequate stress provides sufficient reassurance. <strong>No additional cardiac testing recommended.</strong></div></div>`;
+  } else if(t==='inconclusive'){
+    html=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Recommended</div><div class="rec-text"><strong>CCTA (Coronary CT Angiography)</strong> — to further characterise coronary anatomy given inconclusive or mildly abnormal prior stress test.</div></div>`;
+  } else if(t==='abnormal'){
+    html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Invasive Coronary Angiography</strong> — prior moderate or severely abnormal stress test within 1 year mandates prompt invasive evaluation.</div></div>`;
+  } else {
+    html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>CCTA (Coronary CT Angiography)</strong> — first-line non-invasive imaging</div></div>`;
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Stress Testing</strong> — Stress CMR, Stress PET, Stress SPECT, or Stress Echocardiography</div></div>`;
+  }
+  el.innerHTML=html;
+}
+function cpEvalAcuteObstr(){
+  const hr=cpState.acuteHighRisk.has('lm_stenosis_ac')||cpState.acuteHighRisk.has('ffrct_ac')||cpState.acuteHighRisk.has('frequent_sx_ac');
+  const el=document.getElementById('cpAcuteObstrRecContent');
+  let html=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Always Recommended</div><div class="rec-text"><strong>Intensify gold standard medical therapy.</strong></div></div>`;
+  if(hr){
+    html+=`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — Recommended</div><div class="rec-text"><strong>Invasive Coronary Angiography</strong> — high-risk feature present (left main stenosis ≥50%, and/or FFR-CT ≤0.80, and/or frequent symptoms).</div></div>`;
+  } else {
+    html+=`<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Class IIa — Recommended</div><div class="rec-text"><strong>Stress Testing</strong> — Stress CMR, Stress PET, Stress SPECT, or Stress Echocardiography</div></div>`;
+  }
+  el.innerHTML=html;
+  goPage('cp-acute-obstr-rec');
+}
+
+// ============================================================
+// AF STATE
+// ============================================================
+const afState={name:'',mrn:'',age:null,sex:'',date:'',chadScore:0,chadFactors:{},clinicalFactors:{},valveFactors:{},clinicalSituations:{},afDuration:null,sbp:null,hr:null,mental:'normal',pci:false,weight:null,creatinine:null};
+function afUpdateScore(){
+  const age=parseInt(document.getElementById('afAge').value)||0;
+  const sex=document.getElementById('afSex').value;
+  // Auto-apply age and sex to CHAD score
+  const chk65=document.getElementById('af-chk-age6574');
+  const chk75=document.getElementById('af-chk-age75');
+  const chkF=document.getElementById('af-chk-female');
+  if(chk65&&chk75&&chkF){
+    if(age>=75){chk75.classList.add('checked');chk65.classList.remove('checked');delete afState.chadFactors['age6574'];afState.chadFactors['age75']=2;}
+    else if(age>=65){chk65.classList.add('checked');chk75.classList.remove('checked');delete afState.chadFactors['age75'];afState.chadFactors['age6574']=1;}
+    else{chk65.classList.remove('checked');chk75.classList.remove('checked');delete afState.chadFactors['age6574'];delete afState.chadFactors['age75'];}
+    if(sex==='female'){chkF.classList.add('checked');afState.chadFactors['female']=1;}
+    else{chkF.classList.remove('checked');delete afState.chadFactors['female'];}
+  }
+  afRecalcScore();
+}
+function afRecalcScore(){afState.chadScore=Object.values(afState.chadFactors).reduce((a,b)=>a+b,0);afRefreshAllScores();}
+function afRefreshAllScores(){const s=afState.chadScore;const interp=afScoreInterp(s);['','2','3','4','5','6','7'].forEach(suffix=>{const n=document.getElementById('afScoreNum'+suffix);const i=document.getElementById('afScoreInterp'+suffix);if(n)n.textContent=s;if(i)i.textContent=interp;});}
+function afScoreInterp(s){if(s===0)return'No anticoagulation (Class IIa)';if(s===1)return afState.sex==='female'?'Consider anticoagulation (Class IIb)':'Consider anticoagulation (Class IIb)';if(s>=2)return'Anticoagulation recommended (Class I)';}
+function afToggleCHAD(btn,key,pts){btn.classList.toggle('checked');if(btn.classList.contains('checked'))afState.chadFactors[key]=pts;else delete afState.chadFactors[key];afRecalcScore();}
+function afToggleFactor(btn,key){btn.classList.toggle('checked');if(btn.classList.contains('checked'))afState.clinicalFactors[key]=true;else delete afState.clinicalFactors[key];if(key==='eskd'||key==='liver'||key==='hcm'){}  }
+function afToggleValve(btn,key){btn.classList.toggle('checked');if(btn.classList.contains('checked'))afState.valveFactors[key]=true;else delete afState.valveFactors[key];}
+function afToggleClinical(btn,key){btn.classList.toggle('checked');if(btn.classList.contains('checked'))afState.clinicalSituations[key]=true;else delete afState.clinicalSituations[key];}
+function afCheckDoseAdjust(){afState.weight=parseFloat(document.getElementById('afWeight').value)||null;afState.creatinine=parseFloat(document.getElementById('afCreatinine').value)||null;}
+function startAF(){const a=document.getElementById('afAge').value;const s=document.getElementById('afSex').value;if(!a||!s){document.getElementById('afErrorMsg').style.display='block';return;}document.getElementById('afErrorMsg').style.display='none';afState.name=document.getElementById('afName').value;afState.mrn=document.getElementById('afMRN').value;afState.age=parseInt(a);afState.sex=s;afState.date=document.getElementById('afDate').value;afUpdateScore();goPage('af-1');}
+
+function afEvalHemodynamics(){
+  afState.sbp=parseInt(document.getElementById('afSBP').value)||null;
+  afState.hr=parseInt(document.getElementById('afHR').value)||null;
+  afState.mental=document.getElementById('afMental').value;
+  afState.pci=document.getElementById('afPCI').value==='yes';
+  const sbp=afState.sbp;const mental=afState.mental;
+  const acs=afState.clinicalSituations['acs'];
+  const preexcit=afState.clinicalSituations['preexcit'];
+  // Pre-excitation takes priority
+  if(preexcit){let html=`<div class="rec-card alert"><div class="rec-label"><span class="dot"></span>Urgent — Pre-excitation (WPW) Detected</div><div class="rec-text"><strong>Recommended:</strong><ul><li>IV Procainamide + DC Cardioversion</li></ul></div></div><div class="rec-card avoid"><div class="rec-label"><span class="dot"></span>⛔ Contraindicated in Pre-excitation</div><div class="rec-text"><strong>DO NOT USE:</strong><ul><li>Calcium Channel Blockers (CCB)</li><li>Beta-Blockers</li><li>Digoxin</li><li>Amiodarone</li></ul>These drugs may accelerate conduction through the accessory pathway and cause ventricular fibrillation.</div></div>`;document.getElementById('afEmergencyContent').innerHTML=html;goPage('af-emergency');return;}
+  // Unstable: SBP<80 or altered mental status
+  if((sbp!==null&&sbp<80)||mental==='altered'){let html=`<div class="rec-card alert"><div class="rec-label"><span class="dot"></span>Urgent Action Required</div><div class="rec-text"><strong>Patient is hemodynamically unstable.</strong><ul><li><strong>Immediate DC Cardioversion</strong> (electrical cardioversion)</li><li><strong>Anticoagulation for at least 4 weeks</strong> regardless of CHA₂DS₂-VASc score</li></ul></div></div>`;if(acs){html+=`<div class="rec-card alert"><div class="rec-label"><span class="dot"></span>ACS — Additional Recommendation</div><div class="rec-text"><strong>Urgent cardioversion.</strong> IV Beta-blockers if SBP >80 mmHg.</div></div>`;}document.getElementById('afEmergencyContent').innerHTML=html;goPage('af-emergency');return;}
+  // ACS but stable
+  if(acs){let html=`<div class="rec-card alert"><div class="rec-label"><span class="dot"></span>Acute Coronary Syndrome</div><div class="rec-text"><strong>Urgent cardioversion recommended.</strong> Use <strong>IV Beta-blockers</strong> for rate control (SBP >80 mmHg).</div></div>`;document.getElementById('afEmergencyContent').innerHTML=html;goPage('af-emergency');return;}
+  // Stable → valve question
+  goPage('af-valve');
+}
+
+function afEvalValve(){
+  const hasMS=afState.valveFactors['ms'];
+  const hasMech=afState.valveFactors['mechvalve'];
+  afState._warfarinOnly=!!(hasMS||hasMech);
+  goPage('af-hcm');
+}
+
+function afSelectHCM(btn,val){
+  btn.closest('.options-grid').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  afState.clinicalFactors['hcm']=val||undefined;
+  if(!val) delete afState.clinicalFactors['hcm'];
+  setTimeout(()=>{
+    afBuildRec(afState._warfarinOnly,false);
+    afRefreshAllScores();
+    goPage('af-rec');
+  },260);
+}
+
+function afAnticoagRec(){
+  const score=afState.chadScore;const sex=afState.sex;
+  const hasMS=afState.valveFactors['ms'];const hasMech=afState.valveFactors['mechvalve'];
+  const hcm=afState.clinicalFactors['hcm'];
+  if(hasMS||hasMech)return{class:'class1',label:'Class I — Anticoagulation Required',text:'<strong>Warfarin</strong> (target INR 2.0–3.0). NOACs are NOT indicated in moderate/severe mitral stenosis or mechanical prosthetic valves.'};
+  if(hcm)return{class:'class1',label:'Class I — Anticoagulation Regardless of Score',text:'<strong>Warfarin or NOAC</strong> — Anticoagulation is recommended in hypertrophic cardiomyopathy regardless of CHA₂DS₂-VASc score.'};
+  let effScore=score;
+  // Women: subtract 1 (female sex modifier)
+  const maleScore=sex==='female'?score-1:score;
+  if(maleScore<=0)return{class:'class2a',label:'Class IIa — No Anticoagulation',text:'CHA₂DS₂-VASc score is 0 (males) or 1 (females — sex modifier only). <strong>No anticoagulation recommended.</strong>'};
+  if(maleScore===1)return{class:'class2b',label:'Class IIb — Consider Anticoagulation',text:'CHA₂DS₂-VASc score 1 (male) or 2 (female). <strong>Anticoagulation may be considered</strong> — weigh bleeding risk vs benefit.'};
+  return{class:'class1',label:'Class I — Anticoagulation Recommended',text:'CHA₂DS₂-VASc score ≥2 (male) or ≥3 (female). <strong>Anticoagulation is recommended.</strong>'};
+}
+
+function afNoacRec(){
+  const eslkd=afState.clinicalFactors['eskd'];const liver=afState.clinicalFactors['liver'];
+  const age=afState.age||0;const wt=afState.weight;const cr=afState.creatinine;
+  const hasMS=afState.valveFactors['ms'];const hasMech=afState.valveFactors['mechvalve'];
+  if(hasMS||hasMech)return'';
+  // Apixaban dose adjustment: ≥2 of: age≥80, wt≤60, cr≥1.5
+  let apixAdj=0;if(age>=80)apixAdj++;if(wt&&wt<=60)apixAdj++;if(cr&&cr>=1.5)apixAdj++;
+  const apixDose=apixAdj>=2?'2.5 mg twice daily':'5 mg twice daily';
+  const edoxDose=wt&&wt<60?'30 mg once daily':'60 mg once daily';
+  let drugs=[];
+  if(!eslkd)drugs.push('<li><strong>Dabigatran</strong> 150 mg twice daily (80% renal excretion — avoid in ESKD)</li>');
+  if(!eslkd&&!liver)drugs.push('<li><strong>Rivaroxaban</strong> 20 mg once daily (avoid in liver disease or ESKD)</li>');
+  drugs.push(`<li><strong>Apixaban</strong> ${apixDose} (25% renal, 75% fecal — preferred in renal/liver impairment)</li>`);
+  drugs.push(`<li><strong>Edoxaban</strong> ${edoxDose} once daily${wt&&wt<60?' <em>(dose reduced: weight &lt;60 kg)</em>':''}</li>`);
+  let note='';
+  if(eslkd)note+='<div class="rec-card info" style="margin-top:8px"><div class="rec-label"><span class="dot"></span>Renal Dose Note</div><div class="rec-text">ESKD: Dabigatran and Rivaroxaban removed. Apixaban preferred.</div></div>';
+  if(liver)note+='<div class="rec-card info" style="margin-top:8px"><div class="rec-label"><span class="dot"></span>Hepatic Note</div><div class="rec-text">Liver disease: Rivaroxaban removed from options.</div></div>';
+  if(apixAdj>=2)note+=`<div class="rec-card info" style="margin-top:8px"><div class="rec-label"><span class="dot"></span>Apixaban Dose Adjustment</div><div class="rec-text">≥2 criteria met (age ≥80, weight ≤60 kg, creatinine ≥1.5 mg/dL) → Apixaban reduced to <strong>2.5 mg twice daily</strong>.</div></div>`;
+  return`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Class I — NOAC Options</div><div class="rec-text"><ul>${drugs.join('')}</ul></div></div>${note}`;
+}
+
+function afCardioversionAnticoagNote(){
+  const dur=afState.afDuration;
+  const score=afState.chadScore;const sex=afState.sex;
+  const maleScore=sex==='female'?score-1:score;
+  const chronicRec=maleScore<=0?'No anticoagulation (Class IIa)':maleScore===1?'Consider anticoagulation (Class IIb — weigh risk/benefit)':'Anticoagulation recommended (Class I)';
+  if(dur==='lt48'){
+    return`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Cardioversion Anticoagulation — Duration &lt;48h</div><div class="rec-text"><ul><li><strong>Anticoagulation for ≥4 weeks post-cardioversion</strong> regardless of CHA₂DS₂-VASc score</li><li>Long-term anticoagulation based on score: <em>${chronicRec}</em></li><li>Note: Cardioversion can be performed electrically (DC cardioversion) or pharmacologically.</li></ul></div></div>`;
+  } else if(dur==='gt48'||dur==='unknown'){
+    return`<div class="rec-card class1"><div class="rec-label"><span class="dot"></span>Cardioversion Anticoagulation — Duration &gt;48h or Unknown</div><div class="rec-text"><strong>Option A:</strong><ul><li>≥3 weeks of therapeutic anticoagulation <em>prior</em> to cardioversion</li><li>Continue anticoagulation ≥4 weeks post-cardioversion</li><li>Long-term based on score: <em>${chronicRec}</em></li></ul><strong>Option B (TEE-guided):</strong><ul><li>TEE to exclude left atrial thrombus → cardioversion → anticoagulation ≥4 weeks post-cardioversion</li><li>Long-term based on score: <em>${chronicRec}</em></li></ul><em>Note: Cardioversion can be performed electrically (DC cardioversion) or pharmacologically.</em></div></div>`;
+  }
+  return'';
+}
+
+function afBuildRec(warfarinOnly,skipNoac){
+  const el=document.getElementById('afRecContent');
+  const dur=afState.afDuration;const score=afState.chadScore;const sex=afState.sex;
+  const hr=afState.hr||0;
+  const chf=afState.chadFactors['chf'];
+  const copd=afState.clinicalFactors['copd'];
+  const asthma=afState.clinicalFactors['asthma'];
+  const chronic=dur==='chronic';
+  const postop=dur==='postop';
+  const parox=dur==='paroxysmal';
+  const hcm=afState.clinicalFactors['hcm'];
+  const shdCad=afState.clinicalFactors['shdCad'];
+  const shdMi=afState.clinicalFactors['shdMi'];
+  const shdLvef=afState.clinicalFactors['shdLvef'];
+  const qtprol=afState.clinicalFactors['qtprol'];
+  const hypoK=afState.clinicalFactors['hypoK'];
+  const hypoMg=afState.clinicalFactors['hypoMg'];
+  const pci=afState.pci;
+  const eslkd=afState.clinicalFactors['eskd'];
+  const liver=afState.clinicalFactors['liver'];
+  const age=afState.age||0;const wt=afState.weight;const cr=afState.creatinine;
+  const maleScore=sex==='female'?score-1:score;
+  const hasMS=afState.valveFactors['ms'];const hasMech=afState.valveFactors['mechvalve'];
+
+  // Helper
+  const sec=(title)=>`<div class="section-divider">${title}</div>`;
+  const card=(cls,label,rows)=>`<div class="rec-card ${cls}"><div class="rec-label"><span class="dot"></span>${label}</div><div class="rec-text">${rows}</div></div>`;
+  const row=(text)=>`<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);line-height:1.5">${text}</div>`;
+  const pill=(color,txt)=>`<span style="display:inline-block;background:${color}22;color:${color};border:1px solid ${color}66;border-radius:12px;font-size:10px;font-weight:700;padding:1px 8px;margin-right:4px;letter-spacing:0.04em;text-transform:uppercase">${txt}</span>`;
+  const green=pill('#10b981','Class I');
+  const amber=pill('#f59e0b','Class IIa');
+  const orange=pill('#f97316','Class IIb');
+  const avoid=`<span style="display:inline-block;background:#ef444422;color:#ef4444;border:1px solid #ef444466;border-radius:12px;font-size:10px;font-weight:700;padding:1px 8px;margin-right:4px">⛔ AVOID</span>`;
+  const warn=`<span style="color:#f59e0b;font-weight:600">⚠</span> `;
+
+  let html='';
+
+  // ── 1. ANTICOAGULATION ─────────────────────────────────────
+  html+=sec('1 · Anticoagulation');
+
+  if(postop){
+    html+=card('class1','Anticoagulation',
+      row(green+' Based on CHA₂DS₂-VASc score')+
+      row(`${warn}<strong>Timing and duration must be individualized</strong> in coordination with the surgical team based on hemorrhagic risk`)
+    );
+  } else if(warfarinOnly){
+    html+=card('class1','Anticoagulant Choice',
+      row(green+' <strong>Warfarin</strong> — target INR 2.0–3.0')+
+      row(avoid+' NOACs are <strong>contraindicated</strong> with moderate/severe mitral stenosis or mechanical prosthetic valves')
+    );
+  } else if(hcm){
+    html+=card('class1','Anticoagulation — HCM',
+      row(green+' Anticoagulation recommended <strong>regardless of CHA₂DS₂-VASc score</strong>')+
+      row('<strong>Options:</strong> Warfarin <em>or</em> NOAC')
+    );
+  } else {
+    // Score-based
+    let acClass,acLabel,acText;
+    if(maleScore<=0){acClass='class2a';acLabel='No Anticoagulation';acText=`${amber} Score 0 (male) / 1 female-only — <strong>No anticoagulation recommended</strong>`;}
+    else if(maleScore===1){acClass='class2b';acLabel='Consider Anticoagulation';acText=`${orange} Score 1 (male) / 2 (female) — Anticoagulation <strong>may be considered</strong>. Weigh bleeding risk.`;}
+    else{acClass='class1';acLabel='Anticoagulation Recommended';acText=`${green} Score ≥2 (male) / ≥3 (female) — Anticoagulation <strong>recommended</strong>`;}
+    html+=card(acClass,acLabel,row(acText));
+    // NOAC options
+    if(acClass!=='class2a'){
+      let apixAdj=0;if(age>=80)apixAdj++;if(wt&&wt<=60)apixAdj++;if(cr&&cr>=1.5)apixAdj++;
+      const apixDose=apixAdj>=2?'<strong>2.5 mg</strong> BD ⬇ dose-adjusted':'<strong>5 mg</strong> BD';
+      const edoxDose=(wt&&wt<60)?'<strong>30 mg</strong> OD ⬇ dose-adjusted':'<strong>60 mg</strong> OD';
+      let rows='';
+      if(!eslkd) rows+=row(green+' <strong>Dabigatran</strong> 150 mg BD &nbsp;<em style="color:var(--muted);font-size:12px">80% renal — avoid in ESKD</em>');
+      if(!eslkd&&!liver) rows+=row(green+' <strong>Rivaroxaban</strong> 20 mg OD &nbsp;<em style="color:var(--muted);font-size:12px">avoid in liver disease or ESKD</em>');
+      rows+=row(green+` <strong>Apixaban</strong> ${apixDose} &nbsp;<em style="color:var(--muted);font-size:12px">preferred in renal/hepatic impairment</em>`);
+      rows+=row(green+` <strong>Edoxaban</strong> ${edoxDose}`);
+      if(eslkd) rows+=row(`${warn}ESKD: Dabigatran & Rivaroxaban removed — use Apixaban or Edoxaban`);
+      if(liver) rows+=row(`${warn}Liver disease: Rivaroxaban removed`);
+      if(apixAdj>=2) rows+=row(`${warn}Apixaban dose reduced (≥2 of: age ≥80, weight ≤60 kg, creatinine ≥1.5)`);
+      html+=card('class1','NOAC Options',rows);
+    }
+  }
+  // PCI
+  if(pci){
+    let pciRows='';
+    if(maleScore<=1) pciRows=row(green+' CHA₂DS₂-VASc 0–1: <strong>DAPT only</strong> (aspirin + clopidogrel preferred)');
+    else pciRows=
+      row(green+' CHA₂DS₂-VASc ≥2: <strong>Triple therapy</strong> — DAPT + anticoagulation for <strong>&lt;6 weeks</strong>')+
+      row('→ Then: Anticoagulation + <strong>single antiplatelet</strong>')+
+      row('→ At 12 months: Antiplatelets stopped — <strong>anticoagulation alone</strong>');
+    html+=card('class1','PCI within 12 months',pciRows);
+  }
+  // Cardioversion anticoag
+  const cvNote=afCardioversionAnticoagNote();
+  if(cvNote) html+=cvNote;
+
+  // ── 2. RATE CONTROL ─────────────────────────────────────────
+  html+=sec('2 · Rate Control');
+  html+=card('info','Heart Rate Targets',
+    row(amber+' Target <strong>&lt;80 bpm</strong> (strict)')+
+    row(pill('#f97316','Class IIb')+' Target <strong>&lt;110 bpm</strong> acceptable if asymptomatic')
+  );
+  if(postop){
+    html+=card('class1','Rate Control Agents',
+      row(green+' <strong>Beta-blockers</strong>')+
+      row(green+' <strong>Non-DHP Calcium Channel Blockers</strong> (Diltiazem / Verapamil)')
+    );
+  } else if(hr>100){
+    if(chf||shdCad||shdMi||shdLvef){
+      html+=card('class1','IV Rate Control — HR >100 bpm',
+        row(green+' <strong>IV Beta-blockers</strong>')+
+        row(avoid+' <strong>CCB contraindicated</strong> in CHF / structural heart disease')
+      );
+    } else {
+      html+=card('class1','IV Rate Control — HR >100 bpm',
+        row(green+' <strong>IV Non-DHP CCB</strong> — Diltiazem or Verapamil')+
+        row(green+' <strong>IV Beta-blockers</strong>')
+      );
+    }
+    html+=card('class2a','Alternative — if critically ill or CCB/BB not tolerated',
+      row(amber+' <strong>IV Amiodarone</strong>')+
+      row(amber+' <strong>IV Digoxin</strong>')
+    );
+  } else {
+    if(chf||shdCad||shdMi||shdLvef){
+      html+=card('class1','Oral Rate Control — HR ≤100 bpm',
+        row(green+' <strong>Oral Beta-blockers</strong>')+
+        row(green+' <strong>Digoxin</strong>')+
+        row(avoid+' <strong>CCB contraindicated</strong> in CHF / structural heart disease')
+      );
+    } else {
+      html+=card('class1','Oral Rate Control — HR ≤100 bpm',
+        row(green+' <strong>Oral Non-DHP CCB</strong> (Diltiazem / Verapamil)')+
+        row(green+' <strong>Oral Beta-blockers</strong>')
+      );
+    }
+  }
+  if(copd||asthma) html+=card('class2a','Pulmonary Caution',row(`${warn}<strong>Beta-blockers with caution</strong> — risk of bronchospasm. Prefer cardioselective agents.`));
+  if(chronic) html+=card('avoid','Dronedarone — Permanent AF',row(avoid+'<strong>Dronedarone is contraindicated</strong> in permanent/chronic AF'));
+  html+=card('class2a','Last Resort',row(amber+' <strong>AV Node Ablation</strong> — if all rate control agents have failed and patient remains symptomatic'));
+
+  // ── 3. RHYTHM CONTROL ───────────────────────────────────────
+  html+=sec('3 · Rhythm Control');
+  html+=card('info','Indications',
+    row('• Symptomatic AF despite rate control')+
+    row('• Tachycardia-mediated cardiomyopathy')+
+    row('• Intolerance / failure of rate control')+
+    row('• Young patient, 1st episode, or patient preference')
+  );
+  if(postop){
+    html+=card('class2a','Pharmacologic & Electrical Cardioversion',
+      row(amber+' Pharmacologic cardioversion')+
+      row(amber+' DC electrical cardioversion')
+    );
+    html+=card('class2a','Pre-op Prevention — High Risk Patients Only',row(amber+' <strong>Amiodarone</strong>'));
+    html+=card('class2b','Post-op Prevention — High Risk Patients Only',
+      row(pill('#f97316','Class IIb')+' <strong>Sotalol</strong>')+
+      row(pill('#f97316','Class IIb')+' <strong>Colchicine</strong>')
+    );
+  } else if(hcm){
+    html+=card('class1','Antiarrhythmics — HCM Preferred',
+      row(green+' <strong>Amiodarone</strong>')+
+      row(green+' <strong>Disopyramide</strong>')
+    );
+    html+=card('class2a','Antiarrhythmics — HCM Acceptable',
+      row(amber+' <strong>Sotalol</strong>')+
+      row(amber+' <strong>Dofetilide</strong> &nbsp;<em style="color:var(--muted);font-size:12px">Start in-hospital, QT monitoring</em>')+
+      row(amber+' <strong>Dronedarone</strong>')
+    );
+    html+=card('avoid','Contraindicated in HCM',row(avoid+'<strong>Flecainide</strong> and <strong>Propafenone</strong>'));
+  } else if(shdLvef){
+    html+=card('class1','Antiarrhythmics — Low LVEF',
+      row(green+' <strong>Amiodarone</strong> — 1st line')+
+      row(green+' <strong>Dofetilide</strong> &nbsp;<em style="color:var(--muted);font-size:12px">⚠ In-hospital initiation, QT monitoring required</em>')
+    );
+    html+=card('avoid','Contraindicated — Low LVEF',row(avoid+'<strong>Dronedarone</strong> — contraindicated in NYHA Class 3–4, recent HF decompensation, or permanent AF'));
+  } else if(shdCad||shdMi){
+    html+=card('class1','Antiarrhythmics — Structural HD (CAD/MI)',
+      row(green+' <strong>Sotalol</strong>')+
+      row(green+' <strong>Dofetilide</strong> &nbsp;<em style="color:var(--muted);font-size:12px">⚠ In-hospital initiation, QT monitoring</em>')+
+      row(green+' <strong>Dronedarone</strong>')
+    );
+    html+=card('class2a','2nd Line',row(amber+' <strong>Amiodarone</strong>'));
+  } else {
+    // No structural disease
+    html+=card('class1','Antiarrhythmics — No Structural Disease',
+      row(green+' <strong>Flecainide</strong> 200–300 mg PO &nbsp;<em style="color:var(--muted);font-size:12px">1st attempt in hospital; give CCB or BB ≥30 min before</em>')+
+      row(green+' <strong>Propafenone</strong> 450–600 mg PO &nbsp;<em style="color:var(--muted);font-size:12px">same precautions as Flecainide</em>')+
+      row(`${warn}Class IC risks: hypotension, bradycardia, 1:1 flutter, VT`)+
+      ((!qtprol&&!hypoK&&!hypoMg)?row(green+' <strong>Ibutilide</strong> IV &nbsp;<em style="color:var(--muted);font-size:12px">Give IV Mg before; monitor ≥4h for TdP</em>'):row(avoid+'<strong>Ibutilide</strong> — QT prolongation / hypokalemia / hypomagnesemia present'))+
+      row(green+' <strong>Sotalol</strong>')+
+      row(green+' <strong>Dronedarone</strong>')+
+      row(green+' <strong>Dofetilide</strong> &nbsp;<em style="color:var(--muted);font-size:12px">⚠ In-hospital initiation, QT monitoring</em>')
+    );
+    html+=card('class2a','2nd Line',row(amber+' <strong>Amiodarone</strong>'));
+  }
+  // Ablation
+  if(parox){
+    html+=card('class1','Catheter Ablation — Paroxysmal AF',row(green+' Recommended for symptomatic paroxysmal AF'));
+  } else {
+    html+=card('class2a','Catheter Ablation',row(amber+' After failure of ≥1 antiarrhythmic drug <strong>and</strong> rate control agents'));
+  }
+  // Lifestyle
+  html+=card('class1','Lifestyle',row(green+' <strong>Diet and regular exercise</strong> — recommended for all AF patients'));
+
+  el.innerHTML=html;
+}
+
+// ============================================================
+// REPORT DOWNLOAD
+// ============================================================
+function downloadReport(type){
+  const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  let patientInfo='',recHTML='';
+  if(type==='cp'){
+    const s=cpState;
+    const risk=s.riskLevel;const riskColor=risk==='low'?'#10b981':risk==='intermediate'?'#f59e0b':'#ef4444';
+    patientInfo=`<div class="pt-grid"><div><div class="pt-k">Name</div><div class="pt-v">${s.name||'—'}</div></div><div><div class="pt-k">Date</div><div class="pt-v">${s.date||today}</div></div><div><div class="pt-k">Age</div><div class="pt-v">${s.age?s.age+' years':'—'}</div></div><div><div class="pt-k">Sex</div><div class="pt-v">${s.sex?s.sex.charAt(0).toUpperCase()+s.sex.slice(1):'—'}</div></div><div><div class="pt-k">MRN</div><div class="pt-v">${s.mrn||'—'}</div></div><div><div class="pt-k">Risk Level</div><div class="pt-v"><span style="display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;background:${riskColor}22;color:${riskColor};border:1px solid ${riskColor}66">${risk?risk.charAt(0).toUpperCase()+risk.slice(1)+' Risk':'—'}</span></div></div></div>`;
+    const activeRec=document.querySelector('#page-cp-asym-lmyes.active,#page-cp-asym-rec.active,#page-cp-nonacute-nocad-rec.active,#page-cp-nonacute-nonobstr-rec.active,#page-cp-nonacute-obstr-rec.active,#page-cp-acute-nocad-rec.active,#page-cp-acute-nonobstr-rec.active,#page-cp-acute-obstr-rec.active,#page-cp-unstable.active');
+    if(activeRec){const cards=activeRec.querySelectorAll('.rec-card');recHTML=Array.from(cards).map(c=>buildRecCardHTML(c)).join('');}
+  } else if(type==='sy') {
+    const s=syState;
+    patientInfo=`<div class="pt-grid"><div><div class="pt-k">Name</div><div class="pt-v">${s.name||'—'}</div></div><div><div class="pt-k">Date</div><div class="pt-v">${s.date||today}</div></div><div><div class="pt-k">Age</div><div class="pt-v">${s.age?s.age+' years':'—'}</div></div><div><div class="pt-k">Sex</div><div class="pt-v">${s.sex?s.sex.charAt(0).toUpperCase()+s.sex.slice(1):'—'}</div></div><div><div class="pt-k">MRN</div><div class="pt-v">${s.mrn||'—'}</div></div></div>`;
+    const activeRecSY=document.querySelector('#page-sy-4.active,#page-sy-6.active,#page-sy-8.active,#page-sy-10.active,#page-sy-12.active,#page-sy-14.active,#page-sy-16.active,#page-sy-18.active,#page-sy-20.active,#page-sy-22.active');
+    if(activeRecSY){const cards=activeRecSY.querySelectorAll('.rec-card');recHTML=Array.from(cards).map(c=>buildRecCardHTML(c)).join('');}
+  } else {
+    const s=afState;
+    patientInfo=`<div class="pt-grid"><div><div class="pt-k">Name</div><div class="pt-v">${s.name||'—'}</div></div><div><div class="pt-k">Date</div><div class="pt-v">${s.date||today}</div></div><div><div class="pt-k">Age</div><div class="pt-v">${s.age?s.age+' years':'—'}</div></div><div><div class="pt-k">Sex</div><div class="pt-v">${s.sex?s.sex.charAt(0).toUpperCase()+s.sex.slice(1):'—'}</div></div><div><div class="pt-k">MRN</div><div class="pt-v">${s.mrn||'—'}</div></div><div><div class="pt-k">CHA₂DS₂-VASc</div><div class="pt-v"><span style="display:inline-block;padding:3px 12px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(139,92,246,0.2);color:#c4b5fd;border:1px solid rgba(139,92,246,0.4)">${s.chadScore}</span></div></div></div>`;
+    const recEl=document.getElementById('afRecContent')||document.getElementById('afEmergencyContent');
+    if(recEl){const cards=recEl.querySelectorAll('.rec-card');recHTML=Array.from(cards).map(c=>buildRecCardHTML(c)).join('');}
+  }
+  function buildRecCardHTML(c){const isC1=c.classList.contains('class1'),isC2a=c.classList.contains('class2a'),isC2b=c.classList.contains('class2b'),isAlert=c.classList.contains('alert'),isAvoid=c.classList.contains('avoid');const bar=isC1?'#10b981':isC2a?'#f59e0b':isC2b?'#f97316':isAlert?'#ef4444':isAvoid?'#ef4444':'#8b5cf6';const bg=isC1?'#f0fdf4':isC2a?'#fffbeb':isC2b?'#fff7ed':isAlert||isAvoid?'#fef2f2':'#f5f3ff';const border=isC1?'#bbf7d0':isC2a?'#fde68a':isC2b?'#fed7aa':isAlert||isAvoid?'#fecaca':'#ddd6fe';const lc=isC1?'#065f46':isC2a?'#92400e':isC2b?'#9a3412':isAlert||isAvoid?'#991b1b':'#4c1d95';const tc=isC1?'#166534':isC2a?'#78350f':isC2b?'#7c2d12':isAlert||isAvoid?'#7f1d1d':'#3730a3';const lbl=c.querySelector('.rec-label');const txt=c.querySelector('.rec-text');return`<div style="display:flex;margin-bottom:10px;border-radius:8px;overflow:hidden;border:1px solid ${border};background:${bg}"><div style="width:6px;background:${bar};flex-shrink:0"></div><div style="padding:12px 14px;flex:1"><div style="font-size:9px;font-weight:700;color:${lc};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">${lbl?lbl.innerText.replace(/[●•]/g,'').trim():''}</div><div style="font-size:12px;color:${tc};line-height:1.6">${txt?txt.innerHTML:''}</div></div></div>`;}
+  const title=type==='cp'?'Chest Pain Evaluation':type==='af'?'Atrial Fibrillation/Flutter Management':'Syncope Evaluation';
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>CardioPath — ${title}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#1e293b;}.wrap{max-width:740px;margin:0 auto;padding:36px 44px;}.hdr{background:#0f172a;padding:22px 28px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-start;}.hdr-title{color:#fff;font-size:20px;font-weight:700;margin-bottom:3px;}.hdr-sub{color:#64748b;font-size:11px;}.hdr-right{text-align:right;}.hdr-date{color:#64748b;font-size:11px;margin-bottom:6px;}.badges{display:flex;gap:5px;justify-content:flex-end;}.badge{background:#1e40af;color:#bfdbfe;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;}.pt-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px 20px;margin-bottom:18px;}.pt-label{font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;}.pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.pt-k{font-size:10px;color:#94a3b8;font-weight:600;margin-bottom:2px;}.pt-v{font-size:13px;color:#0f172a;font-weight:500;}.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding-bottom:6px;border-bottom:2px solid;margin-bottom:12px;margin-top:16px;}.sec-blue{color:#2563eb;border-color:#2563eb;}.sec-green{color:#059669;border-color:#059669;}.disclaimer{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;font-size:11px;color:#64748b;line-height:1.6;margin-top:14px;margin-bottom:16px;}.footer{text-align:center;font-size:10px;color:#94a3b8;padding-top:12px;border-top:1px solid #e2e8f0;}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.wrap{padding:22px 28px;}}</style></head><body><div class="wrap"><div class="hdr"><div><div class="hdr-title">🫀 CardioPath — ${title}</div><div class="hdr-sub">Clinical Decision Support Report</div></div><div class="hdr-right"><div class="hdr-date">${today}</div><div class="badges"><span class="badge">ESC</span><span class="badge">AHA</span><span class="badge">ACC</span><span class="badge">SCCT</span></div></div></div><div class="pt-box"><div class="pt-label">Patient Information</div>${patientInfo}</div><div class="sec sec-green">Clinical Recommendations</div><div style="margin-bottom:16px">${recHTML||'<p style="color:#94a3b8;font-size:12px">No recommendations generated.</p>'}</div><div class="disclaimer"><strong>Clinical Disclaimer:</strong> This tool supports clinical decision-making and should <strong>not replace</strong> clinical human reasoning, experience, or direct patient evaluation. All recommendations must be interpreted by a qualified healthcare professional.</div><div class="footer">CardioPath &bull; Generated ${today} &bull; ESC &middot; AHA &middot; ACC &middot; SCCT Guidelines</div></div>${'<scr'+'ipt>window.onload=function(){window.print();}<'+'/scr'+'ipt>'}</body></html>`;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  const fname='CardioPath_'+(type==='cp'?(cpState.name||'ChestPain'):type==='sy'?(syState.name||'Syncope'):(afState.name||'AF_Flutter'));
+  a.href=url;a.download=fname.replace(/\s+/g,'_')+'.html';a.style.display='none';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+
+// ============================================================
+// SYNCOPE STATE & LOGIC
+// ============================================================
+const syState = {
+  name:'', mrn:'', age:null, sex:'', date:'',
+  cardiacFeatures: new Set(),
+  nonCardiacFeatures: new Set(),
+  cwkFeatures: new Set(),
+  vvsFeatures: new Set(),
+  csFeatures: new Set(),
+  ohFeatures: new Set(),
+  potsFeatures: new Set(),
+  psychFeatures: new Set()
+};
+
+function startSY() {
+  const a = document.getElementById('syAge').value;
+  const s = document.getElementById('sySex').value;
+  if (!a || !s) { document.getElementById('syErrorMsg').style.display='block'; return; }
+  document.getElementById('syErrorMsg').style.display='none';
+  syState.name = document.getElementById('syName').value;
+  syState.mrn = document.getElementById('syMRN').value;
+  syState.age = parseInt(a);
+  syState.sex = s;
+  syState.date = document.getElementById('syDate').value;
+  // Reset all feature sets
+  ['cardiacFeatures','nonCardiacFeatures','cwkFeatures','vvsFeatures','csFeatures','ohFeatures','potsFeatures','psychFeatures'].forEach(k=>syState[k].clear());
+  document.querySelectorAll('[id^="page-sy"] .check-btn').forEach(b=>b.classList.remove('checked'));
+  document.querySelectorAll('[id^="page-sy"] .opt-btn').forEach(b=>b.classList.remove('selected'));
+  goPage('sy-1');
+}
+
+function syToggle(btn, group, key) {
+  btn.classList.toggle('checked');
+  const set = syState[group + 'Features'] || syState[group];
+  if (!set) return;
+  if (btn.classList.contains('checked')) {
+    set.add(key);
+    // When any real feature is checked, deselect the "None" button in the same card
+    const card = btn.closest('.card');
+    if (card) {
+      card.querySelectorAll('.check-btn[id$="NoneBtn"]').forEach(nb => nb.classList.remove('checked'));
+    }
+  } else {
+    set.delete(key);
+  }
+}
+
+function syEvalCardiac() {
+  if (syState.cardiacFeatures.size > 0) {
+    goPage('sy-3'); // Go to cardiac workup
+  } else {
+    goPage('sy-2'); // No cardiac features → non-cardiac
+  }
+}
+
+function syEvalNonCardiac() {
+  if (syState.nonCardiacFeatures.size > 0) {
+    goPage('sy-5'); // VVS features
+  } else {
+    // Neither cardiac nor non-cardiac selected → still go to VVS
+    goPage('sy-5');
+  }
+}
+
+function syEvalCardiacWorkup() {
+  const f = syState.cwkFeatures;
+  const el = document.getElementById('syCardiacRecContent');
+  const sec = (t) => `<div class="section-divider">${t}</div>`;
+  const card = (cls, label, content) => `<div class="rec-card ${cls}"><div class="rec-label"><span class="dot"></span>${label}</div><div class="rec-text">${content}</div></div>`;
+  // If user selected "None applicable" — still admit for cardiac workup
+  const noneSelected = document.getElementById('syCwkNoneBtn') && document.getElementById('syCwkNoneBtn').classList.contains('checked');
+  if (noneSelected || f.size === 0) {
+    // Only show the "none found, still admit" card if none button was explicitly selected
+    if (noneSelected) {
+      el.innerHTML =
+        card('alert','Hospital Admission — Cardiac Cause Must Be Excluded',
+          'No specific cardiac finding was identified on initial assessment. However, <strong>hospital admission is still recommended</strong> to perform a full cardiac workup and rule out a cardiac cause of syncope.<br><br>' +
+          '• ECG<br>• Continuous telemetry<br>• Troponin<br>• NT-proBNP<br>• Echocardiogram (TTE)<br>• Additional investigations guided by clinical presentation<br><br>' +
+          '<em>Note: Atrial myxoma should be considered in the differential diagnosis as a potential cause of syncope.</em>') +
+        card('class2a','Driving Restriction',
+          '<strong>1 month</strong> driving restriction pending diagnosis and risk assessment.') +
+        `<div class="rec-card info" style="margin-top:16px"><div class="rec-label"><span class="dot"></span>Ambulatory Monitoring Strategy <em style="font-weight:400;font-size:11px">(if no cardiac diagnosis was established during hospitalisation)</em></div><div class="rec-text">
+          <strong>Frequent episodes:</strong> 12-lead ECG or Holter monitor<br>
+          <strong>Infrequent episodes:</strong> Check for implanted device → if none, consider long-term Holter, telemetry, event monitor, or implantable loop recorder based on episode frequency and patient compliance
+        </div></div>`;
+      goPage('sy-4');
+      return;
+    }
+  }
+  const monitorNote = `<div class="rec-card info" style="margin-top:16px"><div class="rec-label"><span class="dot"></span>Ambulatory Monitoring Strategy <em style="font-weight:400;font-size:11px">(if no cardiac diagnosis was established during hospitalisation)</em></div><div class="rec-text">
+    <strong>Frequent episodes:</strong> 12-lead ECG or Holter monitor<br>
+    <strong>Infrequent episodes:</strong> Check for implanted device → if none, consider long-term Holter, telemetry, event monitor, or implantable loop recorder based on episode frequency and patient compliance
+  </div></div>`;
+  const drivingCardiac = `<div class="rec-card class2a"><div class="rec-label"><span class="dot"></span>Driving Restriction — Unclear Cardiac Etiology</div><div class="rec-text"><strong>1 month</strong> driving restriction for patients with cardiac syncope of unclear etiology.</div></div>`;
+
+  let html = '';
+  let diagnosed = false;
+
+  // Implanted device
+  if (f.has('ppm') || f.has('icd')) {
+    diagnosed = true;
+    html += sec('Implanted Device Malfunction');
+    html += card('alert','Hospital Admission — Device Malfunction Suspected',
+      'Probable diagnosis: <strong>Syncope related to implanted device malfunction</strong> (or other concurrent cause).<br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• Echocardiogram (TTE)<br>• Troponin<br>• <strong>Device interrogation / examination</strong>');
+  }
+
+  // Valvular
+  if (f.has('murmur') || f.has('valvhx')) {
+    diagnosed = true;
+    html += sec('Valvular Heart Disease');
+    html += card('alert','Hospital Admission — Probable Valvular Cause',
+      'Probable diagnosis: <strong>Syncope due to valvular heart disease</strong><br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• Echocardiogram (TTE)');
+  }
+
+  // Ischemia / ACS
+  if (f.has('ecgischemia') || f.has('troponin') || f.has('chestpain')) {
+    diagnosed = true;
+    html += sec('Coronary Artery Disease / ACS');
+    html += card('alert','Hospital Admission — Probable CAD/ACS',
+      'Probable diagnosis: <strong>Syncope related to coronary artery disease</strong><br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• <strong>Antiplatelet agents</strong><br>• Echocardiogram (TTE)<br>• <strong>Coronary angiography</strong> to rule out CAD');
+  }
+
+  // Aortic syndrome
+  if (f.has('backpain') || f.has('bpdiff_arms') || f.has('bpdiff_limbs')) {
+    diagnosed = true;
+    html += sec('Acute Aortic Syndrome');
+    html += card('alert','Hospital Admission — Probable Acute Aortic Syndrome',
+      'Probable diagnosis: <strong>Syncope related to acute aortic syndrome</strong><br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• Echocardiogram (TTE)<br>• <strong>Angio-CT scan</strong><br>• <strong>Urgent surgery</strong> if diagnosis confirmed');
+  }
+
+  // Tamponade
+  if (f.has('jvd') || f.has('muffled')) {
+    diagnosed = true;
+    html += sec('Pericardial Effusion / Tamponade');
+    html += card('alert','Hospital Admission — Probable Tamponade',
+      'Probable diagnosis: <strong>Syncope related to pericardial effusion and tamponade</strong><br><br>' +
+      '• ECG<br>• Chest X-ray<br>• Echocardiogram (TTE)<br>• Continuous telemetry<br>• <strong>Pericardial drainage</strong> if diagnosis confirmed');
+  }
+
+  // PE
+  if (f.has('dyspnea') || f.has('dvt')) {
+    diagnosed = true;
+    html += sec('Pulmonary Embolism');
+    html += card('alert','Hospital Admission — Probable Acute PE',
+      'Probable diagnosis: <strong>Syncope related to acute pulmonary embolism</strong><br><br>' +
+      '• ECG<br>• D-Dimer<br>• Troponin<br>• NT-proBNP<br>• Angio-CT scan<br>• US Doppler of lower limbs<br>• Echocardiogram (TTE)<br>• Continuous telemetry<br>• <strong>Anticoagulation</strong> if diagnosis confirmed');
+  }
+
+  // Tachyarrhythmia
+  if (f.has('sinustachy') || f.has('svt') || f.has('afib') || f.has('aflutter') || f.has('vt')) {
+    diagnosed = true;
+    html += sec('Arrhythmia');
+    let svtDriving = '';
+    let vtDriving = '';
+    if (f.has('svt') || f.has('afib') || f.has('aflutter') || f.has('sinustachy')) {
+      svtDriving = '<br><strong>SVT Driving Restrictions:</strong><br>• Untreated → Not fit to drive<br>• Pharmacologically controlled → 1 month restriction<br>• After ablation → 1 week restriction';
+    }
+    if (f.has('vt')) {
+      vtDriving = '<br><strong>VT Driving Restrictions:</strong><br>• No ICD/GDMT/ablation → Not fit to drive<br>• After ICD, GDMT, or ablation → 3 months restriction';
+    }
+    html += card('alert','Hospital Admission — Probable Arrhythmia',
+      'Probable diagnosis: <strong>Syncope related to arrhythmia</strong><br>' +
+      '<em>Note: May also be related to inherited arrhythmia (e.g., CPVT — check for bidirectional ventricular tachycardia)</em><br><br>' +
+      '• Continuous telemetry<br>• Echocardiogram (TTE)<br>• Troponin<br>• Antiarrhythmics (depending on etiology)<br>' +
+      '• Electrophysiology study (EPS) — Class IIa when arrhythmic cause is suspected<br>• Ablation if appropriate' +
+      svtDriving + vtDriving);
+  }
+
+  // Bradycardia / SSS
+  if (f.has('sinusbrad')) {
+    diagnosed = true;
+    html += sec('Sinus Dysfunction');
+    html += card('alert','Hospital Admission — Probable Sick Sinus Syndrome',
+      'Probable diagnosis: <strong>Sinus node dysfunction / Sick Sinus Syndrome</strong><br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• Troponin<br>• Echocardiogram (TTE)<br>• <strong>Pacemaker</strong> if indicated<br><br>' +
+      '<strong>Driving Restrictions:</strong><br>• Untreated → Not fit to drive<br>• After pacemaker (PPM) → 1 week restriction');
+  }
+
+  // AV Block
+  if (f.has('avblock')) {
+    diagnosed = true;
+    html += sec('AV Block');
+    html += card('alert','Hospital Admission — AV Block',
+      'Diagnosis: <strong>Syncope related to AV block (Type 2 or 3)</strong><br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• Troponin<br>• Echocardiogram (TTE)<br>• <strong>Pacemaker</strong> if indicated<br><br>' +
+      '<strong>Driving Restrictions:</strong><br>• Untreated → Not fit to drive<br>• After pacemaker (PPM) → 1 week restriction');
+  }
+
+  // Inherited / Channelopathies
+  if (f.has('longqt') || f.has('shortqt') || f.has('brugada') || f.has('arvc') || f.has('hcmecg')) {
+    diagnosed = true;
+    html += sec('Inherited Syndrome / Channelopathy');
+    html += card('alert','Hospital Admission — Probable Inherited Syndrome',
+      'Probable diagnosis: <strong>Syncope due to inherited arrhythmia syndrome</strong><br>' +
+      (f.has('longqt')?'• Long QT Syndrome<br>':'') +
+      (f.has('shortqt')?'• Short QT Syndrome<br>':'') +
+      (f.has('brugada')?'• Brugada Syndrome<br>':'') +
+      (f.has('arvc')?'• ARVC (Arrhythmogenic Right Ventricular Cardiomyopathy)<br>':'') +
+      (f.has('hcmecg')?'• Hypertrophic Cardiomyopathy (HCM)<br>':'') +
+      '<br>Recommend: cardiac genetics referral, family screening, and specialist management.');
+  }
+
+  // No specific finding but cardiac risk present
+  if (!diagnosed) {
+    html += sec('Cardiac Syncope — No Specific Etiology Identified');
+    html += card('alert','Hospital Admission — Probable Cardiac Syncope',
+      'Probable diagnosis: <strong>Cardiac syncope — etiology not yet established</strong><br><br>' +
+      '<em>Note: Atrial myxoma should be considered in the differential diagnosis as a potential cause of syncope.</em><br><br>' +
+      '• ECG<br>• Continuous telemetry<br>• Troponin<br>• NT-proBNP<br>• Echocardiogram (TTE)<br>• Additional tests based on clinical presentation');
+    html += drivingCardiac;
+  }
+
+  html += monitorNote;
+  el.innerHTML = html;
+  goPage('sy-4');
+}
+
+function syEvalVVS() {
+  if (syState.vvsFeatures.size > 0) {
+    // Build VVS recommendations
+    const el = document.getElementById('syVVSRecContent');
+    const card = (cls, label, content) => `<div class="rec-card ${cls}"><div class="rec-label"><span class="dot"></span>${label}</div><div class="rec-text">${content}</div></div>`;
+    const age = syState.age || 0;
+    let html = '';
+    html += card('class1','Class I — Initial Management',
+      '• <strong>Education</strong> on diagnosis and prognosis<br>' +
+      '• Reassurance regarding benign nature of VVS');
+    html += card('class2a','Class IIa — Recommended',
+      '• <strong>Counter-pressure maneuvers</strong> (leg crossing, muscle tensing)<br>' +
+      '• <strong>Tilt table test</strong> for diagnosis confirmation');
+    html += card('class2b','Class IIb — Consider',
+      '• <strong>Salt and fluid intake</strong> increase');
+    html += `<div class="section-divider">If VVS Recurs</div>`;
+    html += card('class2a','Class IIa — Recurrent VVS',
+      '• <strong>Midodrine</strong> (if no history of HTN, CHF, or urinary retention)');
+    let recurrentExtra = '• <strong>Fludrocortisone</strong> (Class IIb)<br>';
+    if (age >= 40) recurrentExtra += '• <strong>Beta-blocker</strong> — reasonable if age ≥40 (Class IIb)<br>';
+    recurrentExtra += '• <strong>Orthostatic training</strong> (Class IIb)<br>' +
+      '• <strong>SSRIs</strong> — selective serotonin reuptake inhibitors (Class IIb)<br>' +
+      '• <strong>Dual-chamber pacemaker</strong> (Class IIb) — especially if age &gt;40 with negative tilt table test or prolonged spontaneous pauses';
+    html += card('class2b','Class IIb — Recurrent VVS Options', recurrentExtra);
+    html += `<div class="section-divider">Driving Restrictions — VVS</div>`;
+    html += card('info','Driving Restrictions',
+      '• No syncope in the past year → <strong>No restrictions</strong><br>' +
+      '• 1–6 episodes/year → <strong>1 month restriction</strong><br>' +
+      '• &gt;6 episodes/year → <strong>Not fit to drive</strong>');
+    el.innerHTML = html;
+    goPage('sy-6');
+  } else {
+    goPage('sy-7'); // Carotid sinus
+  }
+}
+
+function syEvalCS() {
+  const f = syState.csFeatures;
+  const hasCS = f.has('ci') || f.has('vd') || f.has('mixed');
+  if (hasCS || f.size > 0) {
+    const el = document.getElementById('syCSRecContent');
+    const card = (cls, label, content) => `<div class="rec-card ${cls}"><div class="rec-label"><span class="dot"></span>${label}</div><div class="rec-text">${content}</div></div>`;
+    let html = card('alert','Probable Diagnosis: Carotid Sinus Syndrome','Syncope related to carotid sinus hypersensitivity.');
+    if (f.has('ci') || f.has('mixed')) {
+      html += card('class1','Cardioinhibitory Type',
+        '• <strong>Dual-chamber pacemaker</strong><br>• <strong>Anticholinergics</strong>');
+    }
+    if (f.has('vd') || f.has('mixed')) {
+      html += card('class2a','Vasodepressor Type',
+        '• <strong>Midodrine</strong><br>• <strong>Fludrocortisone</strong><br>• <strong>SSRIs</strong>');
+    }
+    el.innerHTML = html;
+    goPage('sy-8');
+  } else {
+    goPage('sy-9'); // Orthostatic hypotension
+  }
+}
+
+function syEvalOH() {
+  const f = syState.ohFeatures;
+  if (f.size > 0) {
+    const el = document.getElementById('syOHRecContent');
+    const card = (cls, label, content) => `<div class="rec-card ${cls}"><div class="rec-label"><span class="dot"></span>${label}</div><div class="rec-text">${content}</div></div>`;
+    let diag = '';
+    if (f.has('classic20')) diag += '• <strong>Orthostatic Hypotension</strong> (SBP drop ≥20 or DBP drop ≥10 mmHg)<br>';
+    if (f.has('immediate')) diag += '• <strong>Immediate OH</strong> (transient drop within 15 seconds of standing)<br>';
+    if (f.has('classic3')) diag += '• <strong>Classic OH</strong> (sustained drop within 3 minutes of standing)<br>';
+    if (f.has('delayed')) diag += '• <strong>Delayed OH</strong> (drop after &gt;3 minutes of standing)<br>';
+    if (f.has('neurogenic')) diag += '• <strong>Neurogenic OH</strong> (autonomic nervous system dysfunction)<br>';
+    const isNeurogenic = f.has('neurogenic');
+    const isDelayed = f.has('delayed');
+    let html = card('alert','Diagnosis', diag);
+    html += card('class1','Class I — All OH Types',
+      '• <strong>Acute water ingestion</strong> (500 mL of plain water — not glucose-containing drinks, as glucose blunts the effect)');
+    html += card('class2a','Class IIa — All OH Types',
+      '• <strong>Reduce or withdraw offending medications</strong><br>' +
+      '• <strong>Compression garments</strong>: Thigh-high stockings (30–50 mmHg) and abdominal compression (20–30 mmHg)');
+    if (isNeurogenic) {
+      html += card('class2a','Class IIa — Neurogenic OH (Additional)',
+        '• <strong>Counter-pressure maneuvers</strong><br>' +
+        '• <strong>Midodrine</strong><br>' +
+        '• <strong>Droxidopa</strong><br>' +
+        '• <strong>Fludrocortisone</strong>');
+      html += card('class2b','Class IIb — Neurogenic OH',
+        '• <strong>Increase salt and fluid intake</strong><br>' +
+        '• <strong>Octreotide</strong><br>' +
+        '• <strong>Pyridostigmine</strong>');
+    }
+    if (isDelayed) {
+      html += card('class2a','Class IIa — Delayed OH',
+        '• <strong>Tilt table test</strong> for diagnostic confirmation');
+    }
+    el.innerHTML = html;
+    goPage('sy-10');
+  } else {
+    goPage('sy-11'); // POTS
+  }
+}
+
+function syEvalPOTS() {
+  if (syState.potsFeatures.size > 0) {
+    const el = document.getElementById('syPOTSRecContent');
+    const card = (cls, label, content) => `<div class="rec-card ${cls}"><div class="rec-label"><span class="dot"></span>${label}</div><div class="rec-text">${content}</div></div>`;
+    let html = card('alert','Diagnosis: POTS','<strong>Postural Orthostatic Tachycardia Syndrome</strong>');
+    html += card('class2a','Class IIa',
+      '• <strong>Structured, gradually progressive exercise program</strong><br>' +
+      '• Short-term: <strong>IV saline infusion</strong> up to 2 L for acute deterioration<br>' +
+      '• <strong>Multidisciplinary approach</strong> for optimal management');
+    html += card('class2b','Class IIb',
+      '• Daily intake of <strong>2–3 L water</strong> and <strong>10–12 g NaCl</strong><br>' +
+      '• <strong>Fludrocortisone</strong> or <strong>Pyridostigmine</strong><br>' +
+      '• <strong>Midodrine</strong> or <strong>low-dose Propranolol</strong><br>' +
+      '• Prominent hyperadrenergic features: <strong>Clonidine</strong> or <strong>alpha-methyldopa</strong>');
+    el.innerHTML = html;
+    goPage('sy-12');
+  } else {
+    goPage('sy-13'); // IST
+  }
+}
+
+function syNoneOf(btn, group, noneId) {
+  const card = btn.closest('.card');
+  // Uncheck all other feature buttons in the card
+  card.querySelectorAll('.check-btn:not(#' + noneId + ')').forEach(b => {
+    b.classList.remove('checked');
+  });
+  // Clear the feature set
+  const setKey = group + 'Features';
+  if (syState[setKey]) syState[setKey].clear();
+  // Toggle: if already checked, uncheck; if unchecked, check
+  btn.classList.toggle('checked');
+}
+
+function sySelectIST(btn, val) {
+  btn.closest('.options-grid').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(() => goPage(val ? 'sy-14' : 'sy-15'), 260);
+}
+
+function sySelectSeizure(btn, val) {
+  btn.closest('.options-grid').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(() => goPage(val ? 'sy-16' : 'sy-17'), 260);
+}
+
+function syEvalPsych() {
+  goPage(syState.psychFeatures.size > 0 ? 'sy-18' : 'sy-19');
+}
+
+function sySelectCataplexy(btn, val) {
+  btn.closest('.options-grid').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(() => goPage(val ? 'sy-20' : 'sy-21'), 260);
+}
+
+function sySelectMetabolic(btn, val) {
+  btn.closest('.options-grid').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(() => goPage(val ? 'sy-22' : 'sy-23'), 260);
+}
+
+// Init dates
+document.getElementById('cpDate').value=new Date().toISOString().split('T')[0];
+document.getElementById('afDate').value=new Date().toISOString().split('T')[0];
+document.getElementById('syDate').value=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
